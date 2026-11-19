@@ -4,18 +4,14 @@
 #' @description
 #' Computes the KAMP (K-function Adjusted for Marked Permutations) variance
 #' for bivariate point patterns. This function calculates Ripley's K
-#' using both the traditional Ripley's K method and the KAMP-adjusted CSR
-#' baseline by using a matrix-based implementation.
+#' using both the traditional Ripley's K method and the KAMP-adjusted CSR baseline.
 #'
 #' The KAMP-adjusted CSR represents a more realistic baseline for K (compared
 #' to traditional CSR) that accounts for spatial clustering or inhomogeneity
 #' in a point pattern compared to the traditional CSR assumption, while
 #' avoiding the computational burden of permuting the point pattern.
 #'
-#' Note: This function implements a slower, matrix-based implementation
-#' of the KAMP variance. It is a wrapper around the `kamp_variance_biv_helper`
-#' function that calculates the KAMP variance at one radius and maps it
-#' over a vector of radii.
+#' The pairwise sums are done in Rcpp.
 #'
 #' @param ppp_obj A point pattern object from the `spatstat.geom` package.
 #' @param rvals A vector of radii at which to calculate the KAMP expectation. Defaults to c(0, 0.05, 0.075, 0.1, 0.15, 0.2).
@@ -75,8 +71,7 @@ kamp_variance_biv_Rcpp <- function(ppp_obj,
   m1 = sum(is_m1)
   m2 = sum(is_m2)
 
-  # The sweep accumulates sums as r increases, so radii must be sorted;
-  # results are returned in the original rvals order
+  # Rcpp needs sorted radii; results are returned in the original order
   r_order <- order(rvals)
   rvals_in <- rvals
   rvals <- rvals[r_order]

@@ -33,15 +33,17 @@ kamp_variance_helper = function(ppp_obj,
                                 rvalue,
                                 correction = "trans",
                                 mark1 = "immune") {
+  if (identical(correction, "border")) {
+    stop("Border edge correction is not currently implemented. Use 'trans', 'iso', or 'none'.")
+  }
   npts = npoints(ppp_obj)
   ppp_window = Window(ppp_obj)
   areaW = spatstat.geom::area(ppp_window)
   marks_vec <- as.character(ppp_obj$marks)
   m <- sum(marks_vec == mark1)
 
-  if (correction %in% c("trans", "translational", "border", "none")) {
-    # closepairs-based -- only touches pairs within rvalue, never builds
-    # the full n x n distance/weight matrix
+  if (correction %in% c("trans", "translational", "none")) {
+    # only uses pairs within rvalue
     cp <- spatstat.geom::closepairs(ppp_obj, rmax = rvalue, what = "all", twice = TRUE)
     i_idx <- cp$i
     j_idx <- cp$j
@@ -59,9 +61,7 @@ kamp_variance_helper = function(ppp_obj,
         area_int <- pmax(0, W_width - abs(cp$dx)) * pmax(0, W_height - abs(cp$dy))
         e_vals   <- ifelse(area_int > 0, areaW / area_int, 0)
       } else {
-        # polygonal/mask window -- same pixel approximation edge.Trans uses
-        # internally, via a single 2D FFT autocorrelation of the mask, then
-        # a per-pair lookup by displacement instead of an n x n matrix
+        # non-rectangular window: same pixel approximation edge.Trans uses
         W_mask <- spatstat.geom::as.mask(ppp_window)
         m_num  <- as.numeric(W_mask$m)
         ny <- nrow(W_mask$m); nx <- ncol(W_mask$m)
@@ -85,20 +85,6 @@ kamp_variance_helper = function(ppp_obj,
       denom_m <- m - 1
       denom_npts <- npts - 1
 
-    } else {
-      # border correction: only pairs whose *center* point i is far enough
-      # from the boundary count, each with weight 1 so we basically
-      # to zeroing out ineligible rows of the 0/1 adjacency matrix
-      dist_to_boundary <- spatstat.geom::bdist.points(ppp_obj)
-      eligible <- dist_to_boundary >= rvalue
-
-      keep_elig <- eligible[i_idx]
-      i_idx <- i_idx[keep_elig]
-      j_idx <- j_idx[keep_elig]
-      e_vals <- rep(1, length(i_idx))
-
-      denom_m <- sum(eligible & marks_vec == mark1) # m_elig
-      denom_npts <- sum(eligible)                  # n_elig
     }
 
     R0 <- sum(e_vals)
@@ -137,8 +123,7 @@ kamp_variance_helper = function(ppp_obj,
     ))
 
  } else if (correction %in% c("iso", "isotropic")) {
-   # matrix-based: edge.Ripley needs the full n x n distance matrix, so this
-   # path doesn't benefit from the closepairs shortcut used above
+   # edge.Ripley needs the full n x n distance matrix
    pp_df <- as.data.frame(ppp_obj)
    W <- as.matrix(dist(as.matrix(select(pp_df, x, y))))
 
@@ -215,7 +200,7 @@ check_inputs <- function(df,
   # If it's already a ppp, use it and DO NOT run dataframe checks
   if (inherits(df, "ppp")) {
     ppp_obj <- df
-    # factor marks, as for data.frame input (Kcross/Gcross need multitype patterns)
+    # Kcross/Gcross need factor marks
     mk <- spatstat.geom::marks(ppp_obj)
     if (is.atomic(mk) && !is.factor(mk)) {
       spatstat.geom::marks(ppp_obj) <- factor(mk)
@@ -259,8 +244,7 @@ check_inputs <- function(df,
     stop("rvals must be numeric and 0 or more")
   }
 
-  # "translational"/"isotropic" are accepted as full-name aliases for "trans"/"iso"
-  # and get normalized to the short form by kamp() before being dispatched onward
+  # full names are converted to trans/iso in kamp()
   if (correction %in% c("trans", "translational", "iso", "isotropic", "none") == FALSE) {
     stop("correction must be one of 'trans', 'translational', 'iso', 'isotropic', or 'none'.")
   }

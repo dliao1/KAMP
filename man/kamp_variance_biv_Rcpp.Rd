@@ -38,18 +38,14 @@ A dataframe with the following columns:
 \description{
 Computes the KAMP (K-function Adjusted for Marked Permutations) variance
 for bivariate point patterns. This function calculates Ripley's K
-using both the traditional Ripley's K method and the KAMP-adjusted CSR
-baseline by using a matrix-based implementation.
+using both the traditional Ripley's K method and the KAMP-adjusted CSR baseline.
 
 The KAMP-adjusted CSR represents a more realistic baseline for K (compared
 to traditional CSR) that accounts for spatial clustering or inhomogeneity
 in a point pattern compared to the traditional CSR assumption, while
 avoiding the computational burden of permuting the point pattern.
 
-Note: This function implements a slower, matrix-based implementation
-of the KAMP variance. It is a wrapper around the \code{kamp_variance_biv_helper}
-function that calculates the KAMP variance at one radius and maps it
-over a vector of radii.
+The pairwise sums are done in Rcpp.
 }
 \details{
 Computes KAMP Variance for Bivariate Point Patterns

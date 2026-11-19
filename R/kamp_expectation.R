@@ -15,9 +15,7 @@
 #'
 #' Notes:
 #'
-#' This function uses the `spatstat` package under the hood, which
-#' automatically uses border correction when the number of
-#' points in the point pattern is more than 3000.
+#' This function uses the `spatstat` package under the hood.
 #'
 #' See `?Kcross` and `?Kest` for more details on the K calculation methods.
 #'
@@ -27,6 +25,7 @@
 #' @param ppp_obj A point pattern object from the `spatstat.geom` package.
 #' @param rvals Vector of radii at which to calculate the KAMP expectation. Defaults to c(0, 0.05, 0.075, 0.1, 0.15, 0.2).
 #' @param correction Type of edge correction method to be used and passed to `Kcross` and `Kest`. Defaults to translational edge correction.
+#' One of "trans", "iso", or "none"; border correction is not currently implemented.
 #' @param mark1 Identifies subset of marked points. Defaults to immune.
 #'
 #' @returns
@@ -61,27 +60,20 @@ kamp_expectation <- function(ppp_obj,
                              rvals = c(0, .05, .075, .1, .15, .2),
                              correction = "trans",
                              mark1 = "immune") {
+  if (identical(correction, "border")) {
+    stop("Border edge correction is not currently implemented. Use 'trans', 'iso', or 'none'.")
+  }
+
   # gets number of points
   npts  <- npoints(ppp_obj)
 
   if (npts > 10000) {
     warning("Point pattern has more than 10,000 points. ")
-    #correction = "border"
   }
-  # Kest/Kcross need r to start at 0 and increase, so evaluate on sorted
-  # radii (with 0 added) and map back to rvals
+  # Kest/Kcross need sorted r starting at 0; map back to rvals at the end
   rvals_sorted <- sort(unique(c(0, rvals)))
 
-  # spatstat bins distances when r is unevenly spaced, which makes the border
-  # estimate approximate (exact with evenly spaced r)
-  if (correction == "border" &&
-      !isTRUE(all.equal(diff(rvals_sorted), rep(rvals_sorted[2], length(rvals_sorted) - 1)))) {
-    warning("rvals are not evenly spaced: border-corrected K from spatstat is approximate. ",
-            "Use evenly spaced rvals or variance = TRUE for exact values.")
-  }
-
-  # Pre-existing code that uses spatstat
-  # Gets original K using translational correction
+  # observed K
   k_orig = Kcross(ppp_obj, i = mark1, j = mark1,
              r = rvals_sorted,
              correction = correction)
@@ -103,13 +95,6 @@ kamp_expectation <- function(ppp_obj,
     kamp_df = kamp_df %>%
       mutate(kamp_csr = iso,
              k = k_orig$iso, # takes calculated K from Kcross
-             theo_csr = k_orig$theo,
-             kamp = k - kamp_csr) %>%
-      select(r, k, theo_csr, kamp_csr, kamp)
-  } else if (correction == "border") {
-    kamp_df = kamp_df %>%
-      mutate(kamp_csr = border,
-             k = k_orig$border, # takes calculated K from Kcross
              theo_csr = k_orig$theo,
              kamp = k - kamp_csr) %>%
       select(r, k, theo_csr, kamp_csr, kamp)

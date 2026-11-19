@@ -1,0 +1,217 @@
+---
+title: "GAMP"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{GAMP}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 6,
+  fig.height = 4,
+  out.width = "100%"
+)
+```
+
+# Introduction
+
+GAMP is the nearest-neighbor version of KAMP. Where KAMP adjusts Ripley's K function, GAMP adjusts the **nearest-neighbor G function**: the distribution of distances from each point to its nearest neighbor. As with KAMP, GAMP computes the exact expectation and variance of G under a permutation null (what you'd see if the marks were randomly reassigned among the existing cell locations) without actually running any permutations.
+
+If you haven't already, we'd suggest reading the KAMP vignette first (`vignette("kamp", package = "KAMP")`) since it covers most of the background. This vignette is just a quick walkthrough of GAMP.
+
+# Background
+
+For a radius `r`, G(r) is the fraction of `mark1` points whose nearest neighbor is within distance `r`. If G is higher than expected, points have neighbors closer than expected (clustering); if it's lower, they're more spread out.
+
+Univariate G uses the distance from each `mark1` point to its nearest *other* `mark1` point, and bivariate G uses the distance from each `mark1` point to its nearest `mark2` point.
+
+GAMP currently only supports `correction = "none"` (no edge correction).
+
+# Setup
+
+```{r}
+library(KAMP)
+library(tidyverse)
+set.seed(50)
+```
+
+# Quick Start
+
+`gamp()` works almost exactly like `kamp()`: it takes either a `ppp` object or a data.frame with `x`/`y` columns and a marks column (named by `mark_var`), a vector of radii, and the marks you're interested in. Like the KAMP vignette, we'll use the first image from `ovarian_df` (see `?ovarian_df`).
+
+```{r}
+data(ovarian_df)
+ids <- unique(ovarian_df$sample_id)
+one_sample <- ovarian_df %>% filter(sample_id == ids[1])
+
+quick_gamp <- gamp(df = one_sample,
+                   rvals = seq(0, 60, by = 5),
+                   univariate = TRUE,
+                   mark_var = "immune",
+                   mark1 = "immune")
+quick_gamp
+```
+
+The output has one row per radius `r`, with:
+
+- `g`: the observed G.
+- `theo_csr`: the theoretical G under CSR, `1 - exp(-lambda * pi * r^2)`, where `lambda` is the density of the neighbor points (`mark1` for univariate, `mark2` for bivariate).
+- `gamp_csr`: the GAMP expectation of G under the permutation null.
+- `gamp`: the difference `g - gamp_csr`.
+
+# Univariate
+
+## Visualizing the image
+
+Before running the analysis, let's look at the first image. Immune cells are in red and background cells are in grey.
+
+```{r, fig.width = 7, fig.height = 7.5, out.width = "100%"}
+one_sample %>%
+  arrange(immune == "immune") %>% # draw immune cells on top
+  ggplot(aes(x, y, color = immune)) +
+  geom_point(size = 1) +
+  scale_color_manual(values = c(immune = "#B2182B", background = "grey85")) +
+  guides(color = guide_legend(override.aes = list(size = 3))) +
+  coord_equal() +
+  labs(title = "Image 1", color = NULL) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+## Expectation
+
+Here we look at how close immune cells are to other immune cells in the first image.
+
+```{r}
+univ_gamp <- gamp(one_sample,
+                  rvals = seq(0, 60, by = 5),
+                  univariate = TRUE,
+                  mark_var = "immune",
+                  mark1 = "immune")
+
+univ_gamp %>%
+  pivot_longer(c(g, theo_csr, gamp_csr), names_to = "series") %>%
+  ggplot(aes(x = r, y = value, color = series, linetype = series)) +
+  geom_line(linewidth = 1) +
+  scale_color_manual(values = c(theo_csr = "black", gamp_csr = "blue", g = "red")) +
+  scale_linetype_manual(values = c(theo_csr = "solid", gamp_csr = "solid", g = "dotted")) +
+  labs(title = "Univariate GAMP Expectation", x = "r", y = "G(r)",
+       color = "Series", linetype = "Series") +
+  theme_minimal()
+```
+
+Looking at this graph, the black line is the theoretical G under CSR, the blue line is the GAMP expectation under permutation null, and the red line is the observed G. It's clear that, while both the theoretical and GAMP expectations are below the observed G, the GAMP expectation is much closer to the observed G. GAMP is accounting for the inhomogeneity of the tissue layout.
+
+## Variance and p-values
+
+Setting `variance = TRUE` adds two columns to the output of `gamp()`:
+
+- `var`: The variance of G under the permutation null.
+- `pvalue`: A one-sided p-value for G being larger than expected (clustering), using a normal approximation.
+
+```{r}
+univ_gamp_var <- gamp(one_sample,
+                      rvals = seq(0, 60, by = 5),
+                      univariate = TRUE,
+                      mark_var = "immune",
+                      mark1 = "immune",
+                      variance = TRUE)
+univ_gamp_var
+```
+
+```{r}
+univ_gamp_var %>%
+  mutate(lower = gamp_csr - 1.96 * sqrt(var),
+         upper = gamp_csr + 1.96 * sqrt(var)) %>%
+  ggplot(aes(x = r)) +
+  geom_ribbon(aes(ymin = lower, ymax = upper), fill = "blue", alpha = 0.15) +
+  geom_line(aes(y = theo_csr, color = "theo_csr"), linewidth = 1) +
+  geom_line(aes(y = gamp_csr, color = "gamp_csr"), linewidth = 1) +
+  geom_line(aes(y = g, color = "g"), linewidth = 1, linetype = "dotted") +
+  scale_color_manual(values = c(theo_csr = "black", gamp_csr = "blue", g = "red")) +
+  labs(title = "Observed G vs. GAMP expectation (±1.96 SD)",
+       x = "r", y = "G(r)", color = "Series") +
+  theme_minimal()
+```
+
+# Bivariate
+
+For bivariate GAMP, we set `univariate = FALSE` and give both marks. Here we're interested in how close each cytotoxic T cell is to its nearest helper T cell.
+
+Here's the same image, now colored by the two cell types we're comparing. All other cells are in grey.
+
+```{r, fig.width = 7, fig.height = 7.5, out.width = "100%"}
+one_sample %>%
+  mutate(cell_type = if_else(phenotype %in% c("cytotoxic t cell", "helper t cell"),
+                             as.character(phenotype), "other")) %>%
+  arrange(cell_type != "other") %>% # draw the two T cell types on top
+  ggplot(aes(x, y, color = cell_type)) +
+  geom_point(size = 1) +
+  scale_color_manual(values = c("cytotoxic t cell" = "#B2182B",
+                                "helper t cell" = "#2166AC",
+                                "other" = "grey85")) +
+  guides(color = guide_legend(override.aes = list(size = 3))) +
+  coord_equal() +
+  labs(title = "Image 1", color = NULL) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+```{r}
+biv_gamp_var <- gamp(one_sample,
+                     rvals = seq(0, 60, by = 5),
+                     univariate = FALSE,
+                     mark_var = "phenotype",
+                     mark1 = "cytotoxic t cell",
+                     mark2 = "helper t cell",
+                     variance = TRUE)
+biv_gamp_var
+```
+
+```{r}
+biv_gamp_var %>%
+  pivot_longer(c(g, theo_csr, gamp_csr), names_to = "series") %>%
+  ggplot(aes(x = r, y = value, color = series, linetype = series)) +
+  geom_line(linewidth = 1) +
+  scale_color_manual(values = c(theo_csr = "black", gamp_csr = "blue", g = "red")) +
+  scale_linetype_manual(values = c(theo_csr = "solid", gamp_csr = "solid", g = "dotted")) +
+  labs(title = "Bivariate GAMP Expectation", x = "r", y = "G(r)",
+       color = "Series", linetype = "Series") +
+  theme_minimal()
+```
+
+Here observed G is only slightly above the GAMP expectation, and most p-values are not small, so there's little evidence that cytotoxic T cells sit especially close to helper T cells in this image.
+
+# GAMP-lite (Thinning)
+
+Like KAMP-lite, setting `thin = TRUE` randomly removes a proportion `p_thin` of points before computing GAMP. This speeds things up on very large images. As with KAMP, combining thinning with `variance = TRUE` is not recommended.
+
+```{r}
+univ_gamp_lite <- gamp(one_sample,
+                       rvals = seq(0, 60, by = 5),
+                       univariate = TRUE,
+                       mark_var = "immune",
+                       mark1 = "immune",
+                       thin = TRUE,
+                       p_thin = 0.3)
+univ_gamp_lite
+```
+
+# Troubleshooting
+
+Most input checks are the same as for `kamp()` (see the KAMP vignette). Two things that are specific to GAMP:
+
+- GAMP only supports `correction = "none"` right now, so passing any other correction gives an error.
+- Bivariate G isn't symmetric. G for cytotoxic → helper (the distance from each cytotoxic T cell to its nearest helper T cell) is a different quantity from helper → cytotoxic, so swapping `mark1` and `mark2` will change the results.
+
+# Next Steps
+
+See `?gamp` for all the arguments, and `?gamp_expectation`, `?gamp_variance`, `?gamp_expectation_biv`, and `?gamp_variance_biv` for the lower-level functions. If you run into problems, feel free to open an issue on [GitHub](https://github.com/dliao1/KAMP/issues).
+
+```{r}
+sessionInfo()
+```

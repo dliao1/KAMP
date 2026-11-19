@@ -38,10 +38,8 @@ for a given spatial point pattern. Also returns the KAMP expectation,
 z-statistic, and p-value. Calculations are performed across a vector of
 radii in a single call.
 
-Note: this a matrix-based implementation of the KAMP variance. It relies on
-Rcpp functions (\code{kamp_pair_sums_trans_iso}, \code{kamp_pair_sums_bord}) to do the
-pairwise sums, and \code{spatstat} for point pattern distances/edge corrections.
-Translational, isotropic, border, and no ("none") edge corrections are all supported.
+The pairwise sums are done in Rcpp. Translational, isotropic, and no ("none")
+edge corrections are supported; border correction is not currently implemented.
 }
 \details{
 KAMP Variance

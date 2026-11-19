@@ -7,8 +7,7 @@
 #' nearest-neighbor G function of the `mark1` points under random relabeling
 #' of marks. Also returns the GAMP expectation and p-value.
 #'
-#' The pairwise sums are done in Rcpp (`gamp_sums`) from
-#' `spatstat.geom::closepairs()`, so only pairs within `max(rvals)` are touched.
+#' The pairwise sums are done in Rcpp.
 #'
 #' @param ppp_obj A point pattern object of class "ppp" from the spatstat package.
 #' @param rvals A vector of radii at which to calculate the GAMP variance.

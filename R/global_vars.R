@@ -16,7 +16,6 @@ utils::globalVariables(c("trans",
                          "Cell 2 Assignment",
                          "case_when",
                          "iso",
-                         "border",
                          "un",
                          "g",
                          "gamp_csr"))

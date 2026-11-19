@@ -33,8 +33,7 @@ A dataframe with the following columns:
 \description{
 Computes the GAMP (G-function Adjusted for Marked Permutations) expectation
 for a given spatial point pattern: the exact mean of the uncorrected
-nearest-neighbor G function of the \code{mark1} points under random relabeling
-of marks, without running any permutations.
+nearest-neighbor G function of the \code{mark1} points under random relabeling of marks.
 
 Observed G is the uncorrected nearest-neighbor distance distribution of the
 \code{mark1} points, matching \code{spatstat.explore::Gest(..., correction = "none")}.

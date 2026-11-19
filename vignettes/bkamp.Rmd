@@ -1,0 +1,215 @@
+---
+title: "B-KAMP"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{B-KAMP}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 6,
+  fig.height = 4,
+  out.width = "100%"
+)
+```
+
+# Introduction
+
+B-KAMP (blocked KAMP) is a faster way to get a p-value for clustering or colocalization. Computing the KAMP variance on a whole image gets slow once images get large, so B-KAMP splits the image into smaller rectangular blocks, computes a standardized KAMP statistic in each block, and then combines them into one z-statistic and p-value.
+
+If you haven't already, we'd suggest reading the KAMP vignette first (`vignette("kamp", package = "KAMP")`) since it covers most of the background. The details of the method are in the [B-KAMP paper](https://arxiv.org/abs/2606.12021); here we just walk through how to run it.
+
+# Background
+
+A few things work differently from KAMP:
+
+- Blocks: `bkamp_block()` splits the image into rectangles that each have enough target and background cells. The blocks are found once and then reused at every radius.
+- Radii: B-KAMP's `rvals` aren't in the units of the image. Each value gets multiplied by a block's shorter side, so in essence we're taking each block and calculating KAMP at a radius that's a proportion of that block's size (e.g. 0.1 = 10% of the block's shorter side). KAMP, on the other hand, uses absolute radii.
+- Output: you only get a z-statistic and p-value at each radius, not K or a KAMP expectation curve. Use `kamp()` if you want those.
+- Input: B-KAMP needs a marked `ppp` object with a rectangular window.
+
+## Choosing `rvals`
+
+Since `rvals` are fractions of each block's size, the same values work for any image regardless of its size or units. We usually use `c(0, 0.05, 0.1, 0.15, 0.2, 0.25)`, which follows the usual rule of thumb for K of looking at radii up to a quarter of the window's shorter side. If you only want one radius, `0.1` or `0.15` are reasonable choices.
+
+`0` will always give `NA`, and very small radii like `0.025` can also give `NA` if some blocks are thin (a block with no pairs of cells that close together has no variance).
+
+If you want to compare against KAMP, remember that KAMP's `rvals` are absolute distances, so you'd multiply the B-KAMP values by the full window's shorter side. For example, in a 10 × 10 window, B-KAMP's 0.1 lines up with KAMP's 1.
+
+
+# Setup
+
+```{r}
+library(KAMP)
+library(tidyverse)
+library(spatstat.geom)
+set.seed(50)
+```
+
+# Quick Start
+
+`bkamp()` only takes a `ppp` object, so first we turn the first image of `ovarian_df` into one, using the range of the x and y coordinates as the window.
+
+```{r}
+data(ovarian_df)
+ids <- unique(ovarian_df$sample_id)
+one_sample <- ovarian_df %>% filter(sample_id == ids[1])
+
+pp <- ppp(one_sample$x, one_sample$y,
+          window = owin(range(one_sample$x), range(one_sample$y)),
+          marks = factor(one_sample$immune))
+
+quick_bkamp <- bkamp(pp,
+                     rvals = c(0, 0.05, 0.1, 0.15, 0.2, 0.25),
+                     univariate = TRUE,
+                     mark1 = "immune")
+quick_bkamp
+```
+
+The output has three columns: `r` is the relative radius, `z` is the combined z-statistic across blocks (bigger means more clustering than expected under the permutation null), and `pvalue` is the one-sided p-value, `pnorm(-z)`.
+
+# Univariate
+
+## Visualizing the blocks
+
+`bkamp_block()` returns the blocks that B-KAMP uses as a list of `ppp` objects, which is handy if you want to see how the image got split up. Here we draw the block outlines on top of the image (immune cells in red, background in grey).
+
+```{r}
+blocks <- bkamp_block(pp, univariate = TRUE, mark1 = "immune")
+length(blocks)
+
+# size and cell counts of each block
+block_df <- map_dfr(blocks, function(b) {
+  tibble(n_cells = npoints(b),
+         n_immune = sum(marks(b) == "immune"),
+         xmin = b$window$xrange[1], xmax = b$window$xrange[2],
+         ymin = b$window$yrange[1], ymax = b$window$yrange[2])
+})
+```
+
+```{r, fig.width = 7, fig.height = 7.5, out.width = "100%"}
+one_sample %>%
+  arrange(immune == "immune") %>%
+  ggplot() +
+  geom_point(aes(x, y, color = immune), size = 1) +
+  geom_rect(data = block_df,
+            aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
+            fill = NA, color = "black", linewidth = 0.6) +
+  scale_color_manual(values = c(immune = "#B2182B", background = "grey85")) +
+  guides(color = guide_legend(override.aes = list(size = 3))) +
+  coord_equal() +
+  labs(title = "Image 1 with B-KAMP blocks", x = "x", y = "y", color = NULL) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+And here's how many cells are in each block and how big it is:
+
+```{r}
+block_df %>%
+  mutate(width = xmax - xmin, height = ymax - ymin) %>%
+  select(n_cells, n_immune, width, height)
+```
+
+## Z-statistics and p-values
+
+```{r}
+univ_bkamp <- bkamp(pp,
+                    rvals = c(0, 0.05, 0.1, 0.15, 0.2, 0.25),
+                    univariate = TRUE,
+                    mark1 = "immune")
+univ_bkamp
+```
+
+```{r}
+univ_bkamp %>%
+  filter(!is.na(z)) %>%
+  ggplot(aes(x = r, y = z)) +
+  geom_hline(yintercept = qnorm(0.95), linetype = "dashed", color = "grey50") +
+  geom_line(linewidth = 1, color = "#2166AC") +
+  geom_point(size = 2, color = "#2166AC") +
+  labs(title = "Univariate B-KAMP",
+       x = "relative radius r", y = "combined z") +
+  theme_minimal()
+```
+
+The dashed line is the one-sided 0.05 cutoff (z = 1.64). Every z is well above it, so there's strong evidence that immune cells are clustered in this image.
+
+# Bivariate
+
+For bivariate B-KAMP we set `univariate = FALSE` and give both marks. Like in the GAMP vignette, we'll look at cytotoxic and helper T cells. These are in the `phenotype` column rather than `immune`, so we need a new `ppp` with `marks = phenotype` (the equivalent of `mark_var = "phenotype"` in `kamp()`).
+
+```{r, fig.width = 7, fig.height = 7.5, out.width = "100%"}
+one_sample %>%
+  mutate(cell_type = if_else(phenotype %in% c("cytotoxic t cell", "helper t cell"),
+                             as.character(phenotype), "other")) %>%
+  arrange(cell_type != "other") %>% # draw the two T cell types on top
+  ggplot(aes(x, y, color = cell_type)) +
+  geom_point(size = 1) +
+  scale_color_manual(values = c("cytotoxic t cell" = "#B2182B",
+                                "helper t cell" = "#2166AC",
+                                "other" = "grey85")) +
+  guides(color = guide_legend(override.aes = list(size = 3))) +
+  coord_equal() +
+  labs(title = "Image 1", color = NULL) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+```{r}
+pp_pheno <- ppp(one_sample$x, one_sample$y,
+                window = owin(range(one_sample$x), range(one_sample$y)),
+                marks = factor(one_sample$phenotype))
+
+biv_bkamp <- bkamp(pp_pheno,
+                   rvals = c(0.05, 0.1, 0.15, 0.2, 0.25),
+                   univariate = FALSE,
+                   mark1 = "cytotoxic t cell",
+                   mark2 = "helper t cell")
+biv_bkamp
+```
+
+None of the p-values are small, so there isn't much evidence that cytotoxic and helper T cells colocalize in this image. This lines up with the GAMP results.
+
+# Tuning the blocks
+
+The defaults usually work fine, but if you want to change how the blocks are formed, `bkamp()` and `bkamp_block()` take a few extra arguments:
+
+- `n_min`: minimum number of cells of each type per block: target and background for univariate, or `mark1`, `mark2`, and background for bivariate. By default, the minimum for each target type is the square root of its count in the full image, and the minimum for background is the smallest of those square roots.
+- `split_max`: maximum number of points per cell in the starting grid. Defaults to `sqrt(n)`.
+- `rho1`, `rho2`: how long and thin a block is allowed to be (longer side / shorter side) in the first and second search phases.
+- `max_grid_dim`: maximum number of grid cells per side.
+
+For example, asking for at least 50 immune and 50 background cells per block gives fewer, bigger blocks:
+
+```{r}
+big_blocks <- bkamp_block(pp, univariate = TRUE, mark1 = "immune",
+                          n_min = c(50, 50))
+length(big_blocks)
+```
+
+# Troubleshooting
+
+Most input checks are the same as for `kamp()` (see the KAMP vignette). A few errors are specific to B-KAMP:
+
+- `B-KAMP requires a positive-area rectangular observation window`: build your `ppp` with a rectangular `owin()`, e.g. from the range of x and y.
+- `No blocks satisfy the count and shape constraints`: there aren't enough target cells to make even one block. Try a smaller `n_min`, or just use `kamp()`.
+- `n_min exceeds the corresponding full-pattern counts`: `n_min` is bigger than the number of cells of that type in the whole image.
+- `... points remain in residual cells and are excluded from B-KAMP`: a few points didn't end up in any block. This is only a warning and usually isn't a problem.
+- `z` is `NA`: this happens at radius 0 and sometimes at very small radii (see Choosing `rvals` above).
+
+# Next Steps
+
+See `?bkamp` and `?bkamp_block` for the full list of arguments. If you run into problems, feel free to open an issue on [GitHub](https://github.com/dliao1/KAMP/issues).
+
+```{r}
+sessionInfo()
+```
+
+<!-- NOTE TO SELF: bkamp_Rcpp() gives the same results as bkamp() (checked on 5 images,
+univ + biv, max |diff z| ~ 6e-11) and is faster at the per-radius step (~2.5-20x).
+Can swap bkamp() -> bkamp_Rcpp() throughout this vignette (and fix the argument indentation). -->

@@ -36,7 +36,8 @@ internally via a convex-hull window). Should contain one point process at a time
 
 \item{variance}{A logical value indicating whether to compute the variance of KAMP (default is FALSE).}
 
-\item{correction}{Type of edge correction. Defaults to translational.}
+\item{correction}{Type of edge correction: "trans" (or "translational"), "iso" (or
+"isotropic"), or "none". Defaults to translational. Border correction is not currently implemented.}
 
 \item{thin}{A logical value indicating whether to thin the point pattern before computing KAMP (default is FALSE), called KAMP-lite.}
 
@@ -67,9 +68,7 @@ The KAMP-adjusted CSR represents a more robust baseline for K that accounts for 
 in a point pattern compared to the traditional CSR assumption, while
 avoiding the computational burden of permuting the point pattern.
 
-For expectation, this function uses the \code{spatstat} package under the hood, which
-automatically uses border correction when the number of
-points in the point pattern is more than 3000.
+For expectation, this function uses the \code{spatstat} package under the hood.
 
 For variance, this function uses the Rcpp-accelerated implementation.
 

@@ -43,8 +43,7 @@ kamp_variance_biv_helper <- function(ppp_obj,
   areaW = spatstat.geom::area(ppp_window)
 
   if (correction %in% c("trans", "translational", "none")) {
-    # closepairs-based -- only touches pairs within rval, never builds
-    # the full n x n distance/weight matrix
+    # only uses pairs within rval
     cp <- spatstat.geom::closepairs(ppp_obj, rmax = rval, what = "all", twice = TRUE)
     i_idx <- cp$i
     j_idx <- cp$j
@@ -59,9 +58,7 @@ kamp_variance_biv_helper <- function(ppp_obj,
       area_int <- pmax(0, W_width - abs(cp$dx)) * pmax(0, W_height - abs(cp$dy))
       e_vals   <- ifelse(area_int > 0, areaW / area_int, 0)
     } else {
-      # polygonal/mask window -- same pixel approximation edge.Trans uses
-      # internally, via a single 2D FFT autocorrelation of the mask, then
-      # a per-pair lookup by displacement instead of an n x n matrix
+      # non-rectangular window: same pixel approximation edge.Trans uses
       W_mask <- spatstat.geom::as.mask(ppp_window)
       m_num  <- as.numeric(W_mask$m)
       ny <- nrow(W_mask$m); nx <- ncol(W_mask$m)

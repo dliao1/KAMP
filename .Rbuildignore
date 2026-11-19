@@ -11,3 +11,6 @@
 ^Meta$
 ^codecov\.yml$
 \.ipynb_checkpoints$
+^simulations_updated$
+^paper_figures$
+^paper_drafts$

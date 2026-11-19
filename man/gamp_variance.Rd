@@ -38,8 +38,7 @@ for a given spatial point pattern: the exact variance of the uncorrected
 nearest-neighbor G function of the \code{mark1} points under random relabeling
 of marks. Also returns the GAMP expectation and p-value.
 
-The pairwise sums are done in Rcpp (\code{gamp_sums}) from
-\code{spatstat.geom::closepairs()}, so only pairs within \code{max(rvals)} are touched.
+The pairwise sums are done in Rcpp.
 }
 \details{
 GAMP Variance

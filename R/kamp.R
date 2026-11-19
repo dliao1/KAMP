@@ -11,9 +11,7 @@
 #' in a point pattern compared to the traditional CSR assumption, while
 #' avoiding the computational burden of permuting the point pattern.
 #'
-#' For expectation, this function uses the `spatstat` package under the hood, which
-#' automatically uses border correction when the number of
-#' points in the point pattern is more than 3000.
+#' For expectation, this function uses the `spatstat` package under the hood.
 #'
 #' For variance, this function uses the Rcpp-accelerated implementation.
 #'
@@ -28,7 +26,8 @@
 #' (an error is thrown if it is left as `NULL`); ignored when `df` is already a `ppp` object.
 #' @param mark1 Variable used to mark the points in the point pattern object for the first type.
 #' @param mark2 Variable used to mark the points in the point pattern object for the second type (optional, only used if `univariate` is FALSE).
-#' @param correction Type of edge correction. Defaults to translational.
+#' @param correction Type of edge correction: "trans" (or "translational"), "iso" (or
+#' "isotropic"), or "none". Defaults to translational. Border correction is not currently implemented.
 #' @param variance A logical value indicating whether to compute the variance of KAMP (default is FALSE).
 #' @param thin A logical value indicating whether to thin the point pattern before computing KAMP (default is FALSE), called KAMP-lite.
 #' @param p_thin Proportion of points to remove when `thin = TRUE`. Default is 0.5.
@@ -102,7 +101,7 @@ kamp = function(df, # expect this to just be one point process
     stop("Input checks failed and point process object could not be created.")
   }
 
-  # normalize full-name correction aliases to the short form the functions below expect
+  # translational/isotropic -> trans/iso
   correction <- switch(correction,
                         "translational" = "trans",
                         "isotropic" = "iso",

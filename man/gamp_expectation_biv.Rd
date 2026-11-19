@@ -37,7 +37,7 @@ A dataframe with the following columns:
 Computes the GAMP (G-function Adjusted for Marked Permutations) expectation
 for bivariate point patterns: the exact mean of the uncorrected cross-type
 nearest-neighbor G function (distance from each \code{mark1} point to its nearest
-\code{mark2} point) under random relabeling of marks, without running any permutations.
+\code{mark2} point) under random relabeling of marks.
 
 Observed G matches \code{spatstat.explore::Gcross(..., i = mark1, j = mark2, correction = "none")}.
 }

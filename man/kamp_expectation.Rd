@@ -16,7 +16,8 @@ kamp_expectation(
 
 \item{rvals}{Vector of radii at which to calculate the KAMP expectation. Defaults to c(0, 0.05, 0.075, 0.1, 0.15, 0.2).}
 
-\item{correction}{Type of edge correction method to be used and passed to \code{Kcross} and \code{Kest}. Defaults to translational edge correction.}
+\item{correction}{Type of edge correction method to be used and passed to \code{Kcross} and \code{Kest}. Defaults to translational edge correction.
+One of "trans", "iso", or "none"; border correction is not currently implemented.}
 
 \item{mark1}{Identifies subset of marked points. Defaults to immune.}
 }
@@ -43,9 +44,7 @@ avoiding the computational burden of permuting the point pattern.
 
 Notes:
 
-This function uses the \code{spatstat} package under the hood, which
-automatically uses border correction when the number of
-points in the point pattern is more than 3000.
+This function uses the \code{spatstat} package under the hood.
 
 See \code{?Kcross} and \code{?Kest} for more details on the K calculation methods.
 }

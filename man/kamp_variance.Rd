@@ -16,7 +16,8 @@ kamp_variance(
 
 \item{rvals}{A vector of radii at which to calculate the KAMP variance.}
 
-\item{correction}{Type of edge correction. Defaults to translational.}
+\item{correction}{Type of edge correction: "trans", "iso", or "none". Defaults to translational.
+Border correction is not currently implemented.}
 
 \item{mark1}{The variable used to mark the points in the point pattern object. Default is "immune".}
 }

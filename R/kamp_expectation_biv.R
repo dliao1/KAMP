@@ -17,7 +17,8 @@
 #'
 #' @param ppp_obj A point pattern object from the `spatstat.geom` package.
 #' @param rvals Vector of radii at which to calculate the KAMP expectation. Defaults to c(0, 0.05, 0.075, 0.1, 0.15, 0.2).
-#' @param correction Type of edge correction. Defaults to translational.
+#' @param correction Type of edge correction: "trans", "iso", or "none". Defaults to translational.
+#' Border correction is not currently implemented.
 #' @param mark1 Variable used to mark the points in the point pattern object for the first type. Default is "immune1".
 #' @param mark2 Variable used to mark the points in the point pattern object for the second type. Default is "immune2".
 #'
@@ -55,26 +56,19 @@ kamp_expectation_biv <- function(ppp_obj,
                              correction = "trans",
                              mark1 = "immune1",
                              mark2 = "immune2") {
+  if (identical(correction, "border")) {
+    stop("Border edge correction is not currently implemented. Use 'trans', 'iso', or 'none'.")
+  }
 
   # gets number of points
   npts  <- npoints(ppp_obj)
 
   if (npts > 10000) {
-    warning("Point pattern has more than 10,000 points. Switching to border correction")
-    #correction = "border"
+    warning("Point pattern has more than 10,000 points. ")
   }
 
-  # Kest/Kcross need r to start at 0 and increase, so evaluate on sorted
-  # radii (with 0 added) and map back to rvals
+  # Kest/Kcross need sorted r starting at 0; map back to rvals at the end
   rvals_sorted <- sort(unique(c(0, rvals)))
-
-  # spatstat bins distances when r is unevenly spaced, which makes the border
-  # estimate approximate (exact with evenly spaced r)
-  if (correction == "border" &&
-      !isTRUE(all.equal(diff(rvals_sorted), rep(rvals_sorted[2], length(rvals_sorted) - 1)))) {
-    warning("rvals are not evenly spaced: border-corrected K from spatstat is approximate. ",
-            "Use evenly spaced rvals for exact values.")
-  }
 
   k_orig = Kcross(ppp_obj, i = mark1, j = mark2,
              r = rvals_sorted,
@@ -97,13 +91,6 @@ kamp_expectation_biv <- function(ppp_obj,
     kamp_df = kamp_df %>%
       mutate(kamp_csr = iso,
              k = k_orig$iso,
-             theo_csr = k_orig$theo,
-             kamp = k - kamp_csr) %>%
-      select(r, k, theo_csr, kamp_csr, kamp)
-  } else if (correction == "border") {
-    kamp_df = kamp_df %>%
-      mutate(kamp_csr = border,
-             k = k_orig$border,
              theo_csr = k_orig$theo,
              kamp = k - kamp_csr) %>%
       select(r, k, theo_csr, kamp_csr, kamp)

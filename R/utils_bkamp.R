@@ -576,8 +576,11 @@ check_bkamp_inference <- function(rvals, univariate, correction) {
       any(rvals < 0) || anyDuplicated(rvals)) {
     stop("rvals must contain distinct nonnegative finite relative radii.", call. = FALSE)
   }
+  if (identical(correction, "border")) {
+    stop("Border edge correction is not currently implemented. Use 'trans', 'iso', or 'none'.",
+         call. = FALSE)
+  }
   allowed <- c("trans", "translational", "iso", "isotropic", "none")
-  if (univariate) allowed <- c(allowed, "border")
   if (!is.character(correction) || length(correction) != 1L ||
       is.na(correction) || !correction %in% allowed) {
     stop("Unsupported edge correction for this analysis type.", call. = FALSE)

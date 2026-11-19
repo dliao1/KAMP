@@ -55,7 +55,7 @@ gamp_expectation_helper <- function(ppp_obj, rvals, mark1, mark2 = NULL, correct
 
   # P(none of a point's neighbors is marked) = choose(N - 1 - n_p, t1) / choose(N - 1, t1)
   binom_vals <- exp(lchoose(npts - 1 - counts, t1) - lchoose(npts - 1, t1))
-  exact_csr_values <- 1 - (1 / npts) * colSums(binom_vals) # fraction of marked points whose nearest other marked point is within r
+  exact_csr_values <- 1 - (1 / npts) * colSums(binom_vals)
 
 
   rvals_sorted <- sort(unique(c(0, rvals)))
@@ -78,7 +78,7 @@ gamp_expectation_helper <- function(ppp_obj, rvals, mark1, mark2 = NULL, correct
 #' GAMP variance helper
 #'
 #' @description Exact permutation expectation and variance of G, with the pair
-#' sums done in Rcpp (`gamp_sums`) from `spatstat.geom::closepairs()`.
+#' sums done in Rcpp.
 #'
 #' @inheritParams gamp_expectation_helper
 #'

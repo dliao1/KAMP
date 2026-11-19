@@ -7,10 +7,8 @@
 #' z-statistic, and p-value. Calculations are performed across a vector of
 #' radii in a single call.
 #'
-#' Note: this a matrix-based implementation of the KAMP variance. It relies on
-#' Rcpp functions (`kamp_pair_sums_trans_iso`, `kamp_pair_sums_bord`) to do the
-#' pairwise sums, and `spatstat` for point pattern distances/edge corrections.
-#' Translational, isotropic, border, and no ("none") edge corrections are all supported.
+#' The pairwise sums are done in Rcpp. Translational, isotropic, and no ("none")
+#' edge corrections are supported; border correction is not currently implemented.
 #'
 #'
 #' @param ppp_obj A point pattern object of class "ppp" from the spatstat package.
@@ -49,8 +47,11 @@ kamp_variance_Rcpp = function(ppp_obj,
                               rvals = c(0, .05, .075, .1, .15, .2),
                               correction = "trans",
                               mark1 = "immune") {
-  if (!correction %in% c("trans", "iso", "border", "none")) {
-    stop("correction must be one of 'trans', 'iso', 'border', or 'none'.")
+  if (identical(correction, "border")) {
+    stop("Border edge correction is not currently implemented. Use 'trans', 'iso', or 'none'.")
+  }
+  if (!correction %in% c("trans", "iso", "none")) {
+    stop("correction must be one of 'trans', 'iso', or 'none'.")
   }
 
   npts  <- npoints(ppp_obj)
@@ -60,8 +61,7 @@ kamp_variance_Rcpp = function(ppp_obj,
   marks_vec <- spatstat.geom::marks(ppp_obj) %in% mark1 # NA marks count as unmarked
   m <- sum(marks_vec) # number of marked points
 
-  # The trans/iso sweep accumulates sums as r increases, so radii must be
-  # sorted; results are returned in the original rvals order
+  # Rcpp needs sorted radii; results are returned in the original order
   r_order <- order(rvals)
   rvals_in <- rvals
   rvals <- rvals[r_order]
@@ -73,28 +73,15 @@ kamp_variance_Rcpp = function(ppp_obj,
     return(kamp_empty_result(rvals_in))
   }
 
-  # Calls Rcpp helper for sums -- trans/iso/none all reduce to the same
-  # generic weighted pair-sum kernel, differing only in how w was built
-  bdist <- NULL
-  rcpp_sums <- if (correction == "border") {
-    bdist <- spatstat.geom::bdist.points(ppp_obj)
-    kamp_pair_sums_bord(i = pairs$i,
-                         j = pairs$j,
-                         d = pairs$d,
-                         rvals = rvals,
-                         is_mark1 = marks_vec,
-                         bdist = bdist,
-                         npts = npts)
-  } else {
-    kamp_pair_sums_trans_iso(i = pairs$i,
-                              j = pairs$j,
-                              d = pairs$d,
-                              w = pairs$w,
-                              rvals = rvals,
-                              is_mark1 = marks_vec,
-                              is_mark2 = marks_vec,
-                              npts = npts)
-  }
+  # pairwise sums in Rcpp
+  rcpp_sums <- kamp_pair_sums_trans_iso(i = pairs$i,
+                                        j = pairs$j,
+                                        d = pairs$d,
+                                        w = pairs$w,
+                                        rvals = rvals,
+                                        is_mark1 = marks_vec,
+                                        is_mark2 = marks_vec,
+                                        npts = npts)
 
   R0 <- rcpp_sums$R0
   R1 <- rcpp_sums$R1
@@ -103,30 +90,14 @@ kamp_variance_Rcpp = function(ppp_obj,
 
   R3 <- R0^2 - 2 * R1 - 4 * R2
 
-  if (correction == "border") {
-    # border correction restricts eligible reference points per radius, so
-    # the denominators depend on r via n_elig/m_elig instead of npts/m
-    n_elig <- vapply(rvals, function(rv) sum(bdist >= rv), numeric(1))
-    m_elig <- vapply(rvals, function(rv) sum(bdist >= rv & marks_vec), numeric(1))
+  f1 <- m * (m - 1) / (npts * (npts - 1))
+  f2 <- f1 * (m - 2) / (npts - 2)
+  f3 <- f2 * (m - 3) / (npts - 3)
 
-    f1 <- m_elig * m / (n_elig * npts)
-    f2 <- f1 * (m_elig - 1) / (n_elig - 1)
-    f3 <- f2 * (m_elig - 2) / (n_elig - 2)
-
-    K <- (areaW * Ksum) / (m * m_elig)
-    mu_K <- (areaW * R0) / (n_elig * npts)
-    var_K <- (areaW^2 * (2 * R1 * f1 + 4 * R2 * f2 + R3 * f3) /
-                (m^2 * m_elig^2)) - mu_K^2
-  } else {
-    f1 <- m * (m - 1) / (npts * (npts - 1))
-    f2 <- f1 * (m - 2) / (npts - 2)
-    f3 <- f2 * (m - 3) / (npts - 3)
-
-    K <- (areaW * Ksum) / (m * (m - 1))
-    mu_K <- (areaW * R0) / (npts * (npts - 1))
-    var_K <- (areaW^2 * (2 * R1 * f1 + 4 * R2 * f2 + R3 * f3) /
-                (m^2 * (m - 1)^2)) - mu_K^2
-  }
+  K <- (areaW * Ksum) / (m * (m - 1))
+  mu_K <- (areaW * R0) / (npts * (npts - 1))
+  var_K <- (areaW^2 * (2 * R1 * f1 + 4 * R2 * f2 + R3 * f3) /
+              (m^2 * (m - 1)^2)) - mu_K^2
 
   var_K <- pmax(var_K, 0)
 

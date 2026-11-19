@@ -1,19 +1,17 @@
 #' Close pairs and edge correction weights for the Rcpp KAMP variance
 #'
-#' @description Finds all close pairs up to `max(rvals)`, builds their edge
-#'   correction weights, and sorts them by distance, as expected by the
-#'   `kamp_pair_sums_*` Rcpp functions.
+#' @description Finds close pairs up to `max(rvals)`, computes their edge
+#'   correction weights, and sorts them by distance.
 #'
 #' @param ppp_obj A point pattern object of class "ppp".
 #' @param rvals A vector of radii.
-#' @param correction One of "trans", "iso", "border", or "none". Border pairs
-#'   get weight 1; eligibility is handled in `kamp_pair_sums_bord`.
+#' @param correction One of "trans", "iso", or "none".
 #'
 #' @returns A list with sorted pair indices `i`, `j`, distances `d`, and weights `w`.
 #' @keywords internal
 kamp_pair_prep <- function(ppp_obj, rvals, correction) {
   npts <- npoints(ppp_obj)
-  cp <- spatstat.geom::closepairs(ppp_obj, rmax = max(rvals), what = "all") # get all close pairs up to rmax
+  cp <- spatstat.geom::closepairs(ppp_obj, rmax = max(rvals), what = "all")
 
   # Sanity check for indices
   if (any(cp$i < 1 | cp$i > npts) || any(cp$j < 1 | cp$j > npts)) {
@@ -25,15 +23,14 @@ kamp_pair_prep <- function(ppp_obj, rvals, correction) {
   }
 
   if (correction == "trans") {
-    # paired = TRUE so this only weights the pairs we actually have,
-    # instead of building the whole n x n matrix and subsetting it
+    # weights only for the close pairs
     w <- spatstat.explore::edge.Trans(ppp_obj[cp$i], ppp_obj[cp$j], paired = TRUE)
 
     if (any(is.na(w)) || any(!is.finite(w))) {
       stop("Invalid edge correction weights")
     }
   } else if (correction == "iso") {
-    # same idea -- per-pair, not the full n x n distance/weight matrices
+    # weights only for the close pairs
     bdist_all <- spatstat.geom::bdist.points(ppp_obj)
     w <- as.numeric(spatstat.explore::edge.Ripley(ppp_obj[cp$i],
                                                    matrix(cp$d, ncol = 1),
@@ -43,7 +40,7 @@ kamp_pair_prep <- function(ppp_obj, rvals, correction) {
       stop("Invalid isotropic edge correction weights")
     }
   } else {
-    # border and none: every close pair counts with weight 1
+    # none: every close pair counts with weight 1
     w <- rep(1, length(cp$i))
   }
 

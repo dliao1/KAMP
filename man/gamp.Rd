@@ -62,17 +62,14 @@ lambda is the intensity of the \code{mark1} (univariate) or \code{mark2} (bivari
 This function computes the GAMP expectation and variance for a given point pattern.
 GAMP is the nearest-neighbor G analogue of KAMP: it gives the exact mean (and
 optionally variance) of the uncorrected G function under random relabeling of
-marks, i.e. the quantities a permutation test would estimate, without running
-any permutations.
+marks, without running permutations.
 
 Univariate G is the nearest-neighbor distance distribution of the \code{mark1} points
 (matches \code{Gest(..., correction = "none")}). Bivariate G is the distribution of
 the distance from each \code{mark1} point to its nearest \code{mark2} point (matches
 \code{Gcross(..., correction = "none")}). Only no edge correction is supported.
 
-Neighbor counts are computed from \code{spatstat.geom::closepairs()}, so only pairs
-within \code{max(rvals)} are touched. For variance, this function uses the
-Rcpp-accelerated implementation.
+For variance, this function uses the Rcpp implementation.
 }
 \details{
 Computes GAMP expectation and variance

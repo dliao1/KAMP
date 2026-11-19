@@ -22,6 +22,6 @@ A dataframe with columns \code{r}, \code{g}, \code{theo_csr}, \code{gamp_csr}, \
 }
 \description{
 Exact permutation expectation and variance of G, with the pair
-sums done in Rcpp (\code{gamp_sums}) from \code{spatstat.geom::closepairs()}.
+sums done in Rcpp.
 }
 \keyword{internal}

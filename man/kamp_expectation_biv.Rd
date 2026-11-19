@@ -17,7 +17,8 @@ kamp_expectation_biv(
 
 \item{rvals}{Vector of radii at which to calculate the KAMP expectation. Defaults to c(0, 0.05, 0.075, 0.1, 0.15, 0.2).}
 
-\item{correction}{Type of edge correction. Defaults to translational.}
+\item{correction}{Type of edge correction: "trans", "iso", or "none". Defaults to translational.
+Border correction is not currently implemented.}
 
 \item{mark1}{Variable used to mark the points in the point pattern object for the first type. Default is "immune1".}
 

@@ -11,15 +11,13 @@ kamp_pair_prep(ppp_obj, rvals, correction)
 
 \item{rvals}{A vector of radii.}
 
-\item{correction}{One of "trans", "iso", "border", or "none". Border pairs
-get weight 1; eligibility is handled in \code{kamp_pair_sums_bord}.}
+\item{correction}{One of "trans", "iso", or "none".}
 }
 \value{
 A list with sorted pair indices \code{i}, \code{j}, distances \code{d}, and weights \code{w}.
 }
 \description{
-Finds all close pairs up to \code{max(rvals)}, builds their edge
-correction weights, and sorts them by distance, as expected by the
-\verb{kamp_pair_sums_*} Rcpp functions.
+Finds close pairs up to \code{max(rvals)}, computes their edge
+correction weights, and sorts them by distance.
 }
 \keyword{internal}

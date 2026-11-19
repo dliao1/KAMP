@@ -42,18 +42,15 @@ test_that("kamp_variance_Rcpp matches kamp_variance for translational correction
   expect_equal(rcpp_result$var, base_result$var, tolerance = 1e-8)
 })
 
-test_that("kamp_variance_Rcpp matches kamp_variance_helper for border correction", {
+test_that("border correction is not implemented and errors everywhere", {
   marked_pp <- make_univ_pp(seed = 9, lambda = 200)
   rvals <- c(0.02, 0.05, 0.1)
+  msg <- "Border edge correction is not currently implemented"
 
-  rcpp_result <- kamp_variance_Rcpp(marked_pp, rvals = rvals, correction = "border")
-  helper_result <- purrr::map_dfr(
-    rvals,
-    ~kamp_variance_helper(marked_pp, rvalue = .x, correction = "border")
-  )
-
-  expect_equal(rcpp_result$k, helper_result$k, tolerance = 1e-8)
-  expect_equal(rcpp_result$kamp_csr, helper_result$kamp_csr, tolerance = 1e-8)
+  expect_error(kamp_variance_Rcpp(marked_pp, rvals = rvals, correction = "border"), msg)
+  expect_error(kamp_variance_helper(marked_pp, rvalue = 0.05, correction = "border"), msg)
+  expect_error(kamp_variance(marked_pp, rvals = rvals, correction = "border"), msg)
+  expect_error(kamp_expectation(marked_pp, rvals = rvals, correction = "border"), msg)
 })
 
 test_that("kamp with variance = TRUE validates edge correction argument", {

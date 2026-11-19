@@ -117,5 +117,9 @@ test_that("bkamp input checks", {
   expect_error(bkamp(bk_pp, rvals = -0.1, mark1 = "immune"), "distinct nonnegative")
   expect_error(bkamp_Rcpp(bk_ppb, univariate = FALSE, correction = "border",
                           mark1 = "a", mark2 = "b"),
+               "Border edge correction is not currently implemented")
+  expect_error(bkamp_Rcpp(bk_pp, correction = "border", mark1 = "immune"),
+               "Border edge correction is not currently implemented")
+  expect_error(bkamp_Rcpp(bk_pp, correction = "foo", mark1 = "immune"),
                "Unsupported edge correction")
 })

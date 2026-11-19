@@ -42,8 +42,7 @@ cross-type nearest-neighbor G function (distance from each \code{mark1} point to
 its nearest \code{mark2} point) under random relabeling of marks. Also returns
 the GAMP expectation and p-value.
 
-The pairwise sums are done in Rcpp (\code{gamp_sums}) from
-\code{spatstat.geom::closepairs()}, so only pairs within \code{max(rvals)} are touched.
+The pairwise sums are done in Rcpp.
 }
 \details{
 Computes GAMP Variance for Bivariate Point Patterns

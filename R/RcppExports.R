@@ -5,10 +5,6 @@ gamp_sums <- function(nbr, d, start, rvals, npts, m1, m2, univariate) {
     .Call(`_KAMP_gamp_sums`, nbr, d, start, rvals, npts, m1, m2, univariate)
 }
 
-kamp_pair_sums_bord <- function(i, j, d, rvals, is_mark1, bdist, npts) {
-    .Call(`_KAMP_kamp_pair_sums_bord`, i, j, d, rvals, is_mark1, bdist, npts)
-}
-
 kamp_pair_sums_trans_iso <- function(i, j, d, w, rvals, is_mark1, is_mark2, npts) {
     .Call(`_KAMP_kamp_pair_sums_trans_iso`, i, j, d, w, rvals, is_mark1, is_mark2, npts)
 }

@@ -13,7 +13,8 @@
 #'
 #' @param ppp_obj A point pattern object of class "ppp" from the spatstat package.
 #' @param rvals A vector of radii at which to calculate the KAMP variance.
-#' @param correction Type of edge correction. Defaults to translational.
+#' @param correction Type of edge correction: "trans", "iso", or "none". Defaults to translational.
+#' Border correction is not currently implemented.
 #' @param mark1 The variable used to mark the points in the point pattern object. Default is "immune".
 #'
 #' @returns
@@ -45,6 +46,9 @@ kamp_variance = function(ppp_obj,
                          rvals = c(0, .05, .075, .1, .15, .2),
                          correction = "trans",
                          mark1 = "immune") {
+  if (identical(correction, "border")) {
+    stop("Border edge correction is not currently implemented. Use 'trans', 'iso', or 'none'.")
+  }
 
   results <- map_dfr(rvals,
           ~kamp_variance_helper(ppp_obj = ppp_obj,
