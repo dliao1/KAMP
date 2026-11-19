@@ -5,9 +5,7 @@ for a given spatial point pattern: the exact variance of the uncorrected
 nearest-neighbor G function of the `mark1` points under random
 relabeling of marks. Also returns the GAMP expectation and p-value.
 
-The pairwise sums are done in Rcpp (`gamp_sums`) from
-[`spatstat.geom::closepairs()`](https://rdrr.io/pkg/spatstat.geom/man/closepairs.html),
-so only pairs within `max(rvals)` are touched.
+The pairwise sums are done in Rcpp.
 
 ## Usage
 

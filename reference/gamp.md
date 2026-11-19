@@ -3,8 +3,7 @@
 This function computes the GAMP expectation and variance for a given
 point pattern. GAMP is the nearest-neighbor G analogue of KAMP: it gives
 the exact mean (and optionally variance) of the uncorrected G function
-under random relabeling of marks, i.e. the quantities a permutation test
-would estimate, without running any permutations.
+under random relabeling of marks, without running permutations.
 
 Univariate G is the nearest-neighbor distance distribution of the
 `mark1` points (matches `Gest(..., correction = "none")`). Bivariate G
@@ -12,10 +11,7 @@ is the distribution of the distance from each `mark1` point to its
 nearest `mark2` point (matches `Gcross(..., correction = "none")`). Only
 no edge correction is supported.
 
-Neighbor counts are computed from
-[`spatstat.geom::closepairs()`](https://rdrr.io/pkg/spatstat.geom/man/closepairs.html),
-so only pairs within `max(rvals)` are touched. For variance, this
-function uses the Rcpp-accelerated implementation.
+For variance, this function uses the Rcpp implementation.
 
 ## Usage
 

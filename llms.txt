@@ -195,4 +195,6 @@ coverage](https://codecov.io/gh/dliao1/KAMP/graph/badge.svg)](https://app.codeco
 
 ### All vignettes
 
+- [B-KAMP](https://dliao1.github.io/KAMP/articles/bkamp.md):
+- [GAMP](https://dliao1.github.io/KAMP/articles/gamp.md):
 - [KAMP](https://dliao1.github.io/KAMP/articles/kamp.md):

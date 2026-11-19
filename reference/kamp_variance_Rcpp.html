@@ -3,17 +3,13 @@
 for a given spatial point pattern. Also returns the KAMP expectation,
 z-statistic, and p-value. Calculations are performed across a vector of
 radii in a single call.
-Note: this a matrix-based implementation of the KAMP variance. It relies on
-Rcpp functions (kamp_pair_sums_trans_iso, kamp_pair_sums_bord) to do the
-pairwise sums, and spatstat for point pattern distances/edge corrections.
-Translational, isotropic, border, and no (&quot;none&quot;) edge corrections are all supported."><meta property="og:description" content="Computes the KAMP (K-function Adjusted for Marked Permutations) variance
+The pairwise sums are done in Rcpp. Translational, isotropic, and no (&quot;none&quot;)
+edge corrections are supported; border correction is not currently implemented."><meta property="og:description" content="Computes the KAMP (K-function Adjusted for Marked Permutations) variance
 for a given spatial point pattern. Also returns the KAMP expectation,
 z-statistic, and p-value. Calculations are performed across a vector of
 radii in a single call.
-Note: this a matrix-based implementation of the KAMP variance. It relies on
-Rcpp functions (kamp_pair_sums_trans_iso, kamp_pair_sums_bord) to do the
-pairwise sums, and spatstat for point pattern distances/edge corrections.
-Translational, isotropic, border, and no (&quot;none&quot;) edge corrections are all supported."></head><body>
+The pairwise sums are done in Rcpp. Translational, isotropic, and no (&quot;none&quot;)
+edge corrections are supported; border correction is not currently implemented."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -32,7 +28,9 @@ Translational, isotropic, border, and no (&quot;none&quot;) edge corrections are
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/kamp.html">KAMP</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/bkamp.html">B-KAMP</a></li>
+    <li><a class="dropdown-item" href="../articles/gamp.html">GAMP</a></li>
+    <li><a class="dropdown-item" href="../articles/kamp.html">KAMP</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -54,10 +52,8 @@ Translational, isotropic, border, and no (&quot;none&quot;) edge corrections are
 for a given spatial point pattern. Also returns the KAMP expectation,
 z-statistic, and p-value. Calculations are performed across a vector of
 radii in a single call.</p>
-<p>Note: this a matrix-based implementation of the KAMP variance. It relies on
-Rcpp functions (<code>kamp_pair_sums_trans_iso</code>, <code>kamp_pair_sums_bord</code>) to do the
-pairwise sums, and <code>spatstat</code> for point pattern distances/edge corrections.
-Translational, isotropic, border, and no ("none") edge corrections are all supported.</p>
+<p>The pairwise sums are done in Rcpp. Translational, isotropic, and no ("none")
+edge corrections are supported; border correction is not currently implemented.</p>
     </div>
 
     <div class="section level2">

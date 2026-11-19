@@ -32,7 +32,8 @@ kamp_variance(
 
 - correction:
 
-  Type of edge correction. Defaults to translational.
+  Type of edge correction: "trans", "iso", or "none". Defaults to
+  translational. Border correction is not currently implemented.
 
 - mark1:
 

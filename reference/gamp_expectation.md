@@ -3,7 +3,7 @@
 Computes the GAMP (G-function Adjusted for Marked Permutations)
 expectation for a given spatial point pattern: the exact mean of the
 uncorrected nearest-neighbor G function of the `mark1` points under
-random relabeling of marks, without running any permutations.
+random relabeling of marks.
 
 Observed G is the uncorrected nearest-neighbor distance distribution of
 the `mark1` points, matching

@@ -11,8 +11,7 @@ compared to the traditional CSR assumption, while avoiding the
 computational burden of permuting the point pattern.
 
 For expectation, this function uses the `spatstat` package under the
-hood, which automatically uses border correction when the number of
-points in the point pattern is more than 3000.
+hood.
 
 For variance, this function uses the Rcpp-accelerated implementation.
 
@@ -78,7 +77,9 @@ kamp(
 
 - correction:
 
-  Type of edge correction. Defaults to translational.
+  Type of edge correction: "trans" (or "translational"), "iso" (or
+  "isotropic"), or "none". Defaults to translational. Border correction
+  is not currently implemented.
 
 - thin:
 

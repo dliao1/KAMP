@@ -13,9 +13,7 @@ point pattern.
 
 Notes:
 
-This function uses the `spatstat` package under the hood, which
-automatically uses border correction when the number of points in the
-point pattern is more than 3000.
+This function uses the `spatstat` package under the hood.
 
 See `?Kcross` and `?Kest` for more details on the K calculation methods.
 
@@ -44,7 +42,8 @@ kamp_expectation(
 - correction:
 
   Type of edge correction method to be used and passed to `Kcross` and
-  `Kest`. Defaults to translational edge correction.
+  `Kest`. Defaults to translational edge correction. One of "trans",
+  "iso", or "none"; border correction is not currently implemented.
 
 - mark1:
 

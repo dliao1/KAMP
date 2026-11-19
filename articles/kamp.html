@@ -32,7 +32,9 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/kamp.html">KAMP</a></li>
+<li><a class="dropdown-item" href="../articles/bkamp.html">B-KAMP</a></li>
+    <li><a class="dropdown-item" href="../articles/gamp.html">GAMP</a></li>
+    <li><a class="dropdown-item" href="../articles/kamp.html">KAMP</a></li>
   </ul>
 </li>
       </ul>
@@ -69,46 +71,42 @@
 designed to calculate the expectation and variance of KAMP (K adjustment
 by Analytical Moments of the Permutation distribution) for point
 patterns with marks. The package is partially built on the
-<code>spatstat</code> package, which is a powerful tool for analyzing
-spatial data in R. The <code>KAMP</code> package provides functions to
-simulate point patterns, calculate the KAMP CSR, and visualize the
-results. The package is designed to be user-friendly and easy to use,
-with a focus on providing clear and concise output. The package is still
-in development, and we welcome any feedback or suggestions for
+<code>spatstat</code> package.</p>
+<p>The <code>KAMP</code> package provides functions to simulate point
+patterns, and calculate the KAMP expectation and variance. The package
+is still in development, and we welcome any feedback or suggestions for
 improvement. If you have any questions or issues, please feel free to
 reach out to us.</p>
 </div>
 <div class="section level2">
-<h2 id="before-you-begin">Before You Begin<a class="anchor" aria-label="anchor" href="#before-you-begin"></a>
+<h2 id="background">Background<a class="anchor" aria-label="anchor" href="#background"></a>
 </h2>
-<p>A few concepts that come up throughout this vignette:</p>
+<p>Some background before we start:</p>
 <ul>
 <li><p><strong><code>ppp</code> object</strong>: <code>spatstat</code>’s
 representation of a point pattern – a set of point locations
 (<code>x</code>/<code>y</code> coordinates) inside a bounding window,
-optionally with a <code>marks</code> attribute labeling each point
-(e.g. by cell type). <code><a href="../reference/kamp.html">kamp()</a></code> can build one for you from a
-plain data.frame, or you can pass one in directly.</p></li>
+with a <code>marks</code> column labeling each point (e.g. by cell
+type). <code><a href="../reference/kamp.html">kamp()</a></code> can build one for you if you pass in a
+dataframe with columns for x,y, and marks, or you can pass one in
+directly.</p></li>
 <li><p><strong>Ripley’s K function</strong>: A measure of spatial
-clustering. For a given radius <code>r</code>, K(r) roughly captures the
-expected number of additional points within distance <code>r</code> of a
-typical point, normalized by point density. Values higher than expected
-under randomness indicate clustering; lower values indicate dispersion
-(points spread out more than expected).</p></li>
+clustering (Ripley, 1977). For a given radius <code>r</code>, K(r)
+roughly captures the expected number of additional points within
+distance <code>r</code> of a typical point, normalized by point density.
+Values higher than expected under randomness indicate clustering; lower
+values indicate dispersion (points spread out more than
+expected).</p></li>
 <li><p><strong>Complete spatial randomness (CSR)</strong>: The null
 hypothesis that points are distributed independently and uniformly at
 random. The <em>theoretical</em> K under CSR (<code>theo_csr</code>)
-assumes a homogeneous point density across the whole window – an
-assumption that’s often violated in real tissue images (e.g. due to
-holes, folds, or regions with no cells).</p></li>
-<li><p><strong>KAMP</strong>: Rather than comparing observed K only to
-the theoretical CSR baseline, KAMP computes the expectation and variance
+assumes a homogeneous point density across the whole window, which is an
+assumption that’s often violated in real tissue images.</p></li>
+<li><p><strong>KAMP</strong>: KAMP computes the expectation and variance
 of K under a <em>permutation</em> null – what you’d see if the marks
-were randomly reassigned among the existing point locations. This adapts
-to the actual inhomogeneity of the tissue. KAMP computes this
-permutation distribution’s moments analytically (in closed form) instead
-of by simulating many permutations, so it stays fast even on large
-datasets.</p></li>
+were randomly reassigned among the existing point locations. KAMP
+computes this permutation distribution’s moments analytically (in closed
+form).</p></li>
 </ul>
 </div>
 <div class="section level2">
@@ -121,7 +119,7 @@ datasets.</p></li>
 <span><span class="co">#&gt; ── <span style="font-weight: bold;">Attaching core tidyverse packages</span> ──────────────────────── tidyverse 2.0.0 ──</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #0000BB;">dplyr    </span> 1.2.1     <span style="color: #00BB00;">✔</span> <span style="color: #0000BB;">readr    </span> 2.2.0</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #0000BB;">forcats  </span> 1.0.1     <span style="color: #00BB00;">✔</span> <span style="color: #0000BB;">stringr  </span> 1.6.0</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #0000BB;">ggplot2  </span> 4.0.3     <span style="color: #00BB00;">✔</span> <span style="color: #0000BB;">tibble   </span> 3.3.1</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #0000BB;">ggplot2  </span> 4.0.4     <span style="color: #00BB00;">✔</span> <span style="color: #0000BB;">tibble   </span> 3.3.1</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #0000BB;">lubridate</span> 1.9.5     <span style="color: #00BB00;">✔</span> <span style="color: #0000BB;">tidyr    </span> 1.3.2</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> <span style="color: #0000BB;">purrr    </span> 1.2.2     </span></span>
 <span><span class="co">#&gt; ── <span style="font-weight: bold;">Conflicts</span> ────────────────────────────────────────── tidyverse_conflicts() ──</span></span>
@@ -141,9 +139,8 @@ datasets.</p></li>
 <div class="section level2">
 <h2 id="quick-start">Quick Start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
 </h2>
-<p>Here’s the whole workflow in a few lines, before we walk through it
-in more detail below: load the data, subset to a single image, and
-compute the KAMP expectation.</p>
+<p>Here is a snapshot of a workflow where we load data, subset it, and
+run KAMP on a single image.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">ovarian_df</span><span class="op">)</span></span>
 <span><span class="va">one_sample</span> <span class="op">&lt;-</span> <span class="va">ovarian_df</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">sample_id</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">sample_id</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
@@ -173,7 +170,7 @@ compute the KAMP expectation.</p>
 radius <code>r</code>, and <code>kamp_csr</code> is KAMP’s adjusted null
 expectation for that same radius. The rest of this vignette walks
 through what these numbers mean, how to visualize them, and how to run
-bivariate and large-scale (KAMP-lite) analyses.</p>
+bivariate analyses.</p>
 </div>
 <div class="section level2">
 <h2 id="ovarian-dataset">Ovarian Dataset<a class="anchor" aria-label="anchor" href="#ovarian-dataset"></a>
@@ -207,42 +204,23 @@ the cells in the image.</p>
 <span><span class="co">#&gt; 4 background     tumor</span></span>
 <span><span class="co">#&gt; 5 background     other</span></span>
 <span><span class="co">#&gt; 6 background     tumor</span></span></code></pre></div>
-<p>Since we have a dataframe of multiple images, let’s go through,
-subset our dataframe by id, and plot it. The last four images were
-picked to show different patterns of immune cell clustering: one with
-high K, one with low K, and two with patchy clustering.</p>
+<p>Throughout this vignette we’ll use the first image. Immune cells are
+in red and background cells are in grey.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">ovarian_df</span><span class="op">$</span><span class="va">sample_id</span><span class="op">)</span></span>
-<span><span class="va">mark_var</span> <span class="op">&lt;-</span> <span class="st">"immune"</span></span>
 <span></span>
-<span><span class="co"># labels for the images that show specific clustering patterns</span></span>
-<span><span class="va">k_labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  <span class="st">"030120 P9HuP6 TMA 1-B_Core[1,7,E]_[14474,48365].im3"</span> <span class="op">=</span> <span class="st">"high K"</span>,</span>
-<span>  <span class="st">"030120 P9HuP6 TMA 1-A_Core[1,6,C]_[10353,49826].im3"</span> <span class="op">=</span> <span class="st">"low K"</span>,</span>
-<span>  <span class="st">"030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3"</span> <span class="op">=</span> <span class="st">"patchy K"</span>,</span>
-<span>  <span class="st">"030120 P9HuP6 TMA 1-B_Core[1,9,G]_[18855,52556].im3"</span> <span class="op">=</span> <span class="st">"patchy K"</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="kw">for</span> <span class="op">(</span><span class="va">id</span> <span class="kw">in</span> <span class="va">ids</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">df_sub</span> <span class="op">&lt;-</span> <span class="va">ovarian_df</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">sample_id</span> <span class="op">==</span> <span class="va">id</span><span class="op">)</span></span>
-<span>  <span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/spatstat.geom/man/convexhull.xy.html" class="external-link">convexhull.xy</a></span><span class="op">(</span><span class="va">df_sub</span><span class="op">$</span><span class="va">x</span>, <span class="va">df_sub</span><span class="op">$</span><span class="va">y</span><span class="op">)</span></span>
-<span>  <span class="va">pp_obj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/spatstat.geom/man/ppp.html" class="external-link">ppp</a></span><span class="op">(</span><span class="va">df_sub</span><span class="op">$</span><span class="va">x</span>, <span class="va">df_sub</span><span class="op">$</span><span class="va">y</span>, window <span class="op">=</span> <span class="va">w</span>, marks <span class="op">=</span> <span class="va">df_sub</span><span class="op">[[</span><span class="va">mark_var</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
-<span>  </span>
-<span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="va">pp_obj</span><span class="op">)</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, color <span class="op">=</span> <span class="va">marks</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_color_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>immune <span class="op">=</span> <span class="st">"#B2182B"</span>, background <span class="op">=</span> <span class="st">"grey85"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guides.html" class="external-link">guides</a></span><span class="op">(</span>color <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guide_legend.html" class="external-link">guide_legend</a></span><span class="op">(</span>override.aes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_equal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"Image "</span>, <span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">id</span>, <span class="va">ids</span><span class="op">)</span>,</span>
-<span>                        <span class="kw">if</span> <span class="op">(</span><span class="va">id</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">k_labels</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">" ("</span>, <span class="va">k_labels</span><span class="op">[[</span><span class="va">id</span><span class="op">]</span><span class="op">]</span>, <span class="st">")"</span><span class="op">)</span> <span class="kw">else</span> <span class="st">""</span><span class="op">)</span>,</span>
-<span>         caption <span class="op">=</span> <span class="va">id</span>, color <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span>,</span>
-<span>          plot.caption <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">7</span>, hjust <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
-<span>  </span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
-<span><span class="op">}</span></span></code></pre></div>
-<p><img src="kamp_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="70%"><img src="kamp_files/figure-html/unnamed-chunk-5-2.png" class="r-plt" alt="" width="70%"><img src="kamp_files/figure-html/unnamed-chunk-5-3.png" class="r-plt" alt="" width="70%"><img src="kamp_files/figure-html/unnamed-chunk-5-4.png" class="r-plt" alt="" width="70%"><img src="kamp_files/figure-html/unnamed-chunk-5-5.png" class="r-plt" alt="" width="70%"><img src="kamp_files/figure-html/unnamed-chunk-5-6.png" class="r-plt" alt="" width="70%"><img src="kamp_files/figure-html/unnamed-chunk-5-7.png" class="r-plt" alt="" width="70%"><img src="kamp_files/figure-html/unnamed-chunk-5-8.png" class="r-plt" alt="" width="70%"><img src="kamp_files/figure-html/unnamed-chunk-5-9.png" class="r-plt" alt="" width="70%"></p>
+<span><span class="va">ovarian_df</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">sample_id</span> <span class="op">==</span> <span class="va">ids</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">immune</span> <span class="op">==</span> <span class="st">"immune"</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> <span class="co"># draw immune cells on top</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, color <span class="op">=</span> <span class="va">immune</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_color_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>immune <span class="op">=</span> <span class="st">"#B2182B"</span>, background <span class="op">=</span> <span class="st">"grey85"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guides.html" class="external-link">guides</a></span><span class="op">(</span>color <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guide_legend.html" class="external-link">guide_legend</a></span><span class="op">(</span>override.aes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_equal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Image 1"</span>, color <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="kamp_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level2">
 <h2 id="kamp">KAMP<a class="anchor" aria-label="anchor" href="#kamp"></a>
@@ -273,7 +251,7 @@ calculate the univariate K function (default is
 <li><p><code>mark1</code>: The value of the marks variable for the first
 mark (required for univariate).</p></li>
 <li><p><code>mark2</code>: The value of the marks variable for the
-second mark (optional for univariate).</p></li>
+second mark (required for bivariate, ignored for univariate).</p></li>
 <li><p><code>variance</code>: A logical value indicating whether to
 calculate the variance (default is <code>FALSE</code>).</p></li>
 <li><p><code>correction</code>: The edge correction to use –
@@ -282,8 +260,9 @@ calculate the variance (default is <code>FALSE</code>).</p></li>
 <code>"none"</code>.</p></li>
 <li><p><code>thin</code>: A logical value indicating whether to use
 thinning (default is <code>FALSE</code>).</p></li>
-<li><p><code>p_thin</code>: Percentage to thin by (default is
-<code>0.5</code>).</p></li>
+<li><p><code>p_thin</code>: The proportion of points to randomly remove
+when thinning (default is <code>0.5</code>). For example,
+<code>p_thin = 0.3</code> keeps 70% of the points.</p></li>
 </ul>
 <p>For univariate data, we only need to specify one marks variable. In
 this case, we set <code>univariate = TRUE</code> and
@@ -302,19 +281,17 @@ than points in the interior, which can bias K downward at larger radii
 if left uncorrected.</p>
 <ul>
 <li>
-<code>"trans"</code>/<code>"translational"</code> (the default): a
-good default for most cases; reweights each pair of points by how much
-the window overlaps with itself when shifted by their separation
-vector.</li>
+<code>"trans"</code>/<code>"translational"</code> (default):
+reweights each pair of points by how much the window overlaps with
+itself when shifted by their separation vector.</li>
 <li>
-<code>"iso"</code>/<code>"isotropic"</code>: another commonly-used
-correction; can behave differently for irregularly-shaped windows and is
-more computationally expensive.</li>
+<code>"iso"</code>/<code>"isotropic"</code>: Ripley’s isotropic
+correction, which reweights each pair of points by the fraction of the
+circle centered at one point (passing through the other) that lies
+inside the window.</li>
 <li>
-<code>"none"</code>: no correction at all – fastest option, but
-biased whenever edge effects aren’t negligible (e.g. large
-<code>r</code> relative to the window’s size, or a small/irregular
-window).</li>
+<code>"none"</code>: no edge correction - the fastest option, but
+can be biased when edge effects are significant.</li>
 </ul>
 <div class="section level4">
 <h4 id="subsetting-data">Subsetting Data<a class="anchor" aria-label="anchor" href="#subsetting-data"></a>
@@ -389,95 +366,64 @@ CSR.</p></li>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>    90 <span style="text-decoration: underline;">52</span>296.   <span style="text-decoration: underline;">25</span>447.   <span style="text-decoration: underline;">35</span>277. <span style="text-decoration: underline;">17</span>019.</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span>   100 <span style="text-decoration: underline;">60</span>732.   <span style="text-decoration: underline;">31</span>416.   <span style="text-decoration: underline;">42</span>914. <span style="text-decoration: underline;">17</span>818.</span></span></code></pre></div>
 <p>We can visualize KAMP using <code>ggplot2</code>. Plotted here is the
-original K from translational edge correctionm, the theoretical CSR, and
-the KAMP CSR. The KAMP CSR is the expected value of K under the null
-hypothesis of CSR, which is calculated using the analytical moments of
-the permutation distribution.</p>
+observed K (with translational edge correction), the theoretical CSR,
+and the KAMP CSR. The KAMP CSR is the expected value of K under the
+permutation null (marks randomly reassigned among the existing cell
+locations), which is calculated using the analytical moments of the
+permutation distribution.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">univ_kamp</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">r</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">theo_csr</span>, color <span class="op">=</span> <span class="st">"theo_csr"</span>, linetype <span class="op">=</span> <span class="st">"theo_csr"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">kamp_csr</span>, color <span class="op">=</span> <span class="st">"kamp_csr"</span>, linetype <span class="op">=</span> <span class="st">"kamp_csr"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">k</span>, color <span class="op">=</span> <span class="st">"k"</span>, linetype <span class="op">=</span> <span class="st">"k"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, color <span class="op">=</span> <span class="st">"gray"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_color_manual</a></span><span class="op">(</span></span>
-<span>    values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>      <span class="st">"theo_csr"</span> <span class="op">=</span> <span class="st">"black"</span>,</span>
-<span>      <span class="st">"kamp_csr"</span> <span class="op">=</span> <span class="st">"blue"</span>,</span>
-<span>      <span class="st">"k"</span> <span class="op">=</span> <span class="st">"red"</span></span>
-<span>    <span class="op">)</span></span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_linetype_manual</a></span><span class="op">(</span></span>
-<span>    values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>      <span class="st">"theo_csr"</span> <span class="op">=</span> <span class="st">"solid"</span>,</span>
-<span>      <span class="st">"kamp_csr"</span> <span class="op">=</span> <span class="st">"solid"</span>,</span>
-<span>      <span class="st">"k"</span> <span class="op">=</span> <span class="st">"dotted"</span></span>
-<span>    <span class="op">)</span></span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
-<span>    title <span class="op">=</span> <span class="st">"Univariate KAMP Expectation"</span>,</span>
-<span>    x <span class="op">=</span> <span class="st">"r"</span>,</span>
-<span>    y <span class="op">=</span> <span class="st">"Value"</span>,</span>
-<span>    color <span class="op">=</span> <span class="st">"Series"</span>,</span>
-<span>    linetype <span class="op">=</span> <span class="st">"Series"</span></span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">k</span>, <span class="va">theo_csr</span>, <span class="va">kamp_csr</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"series"</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">r</span>, y <span class="op">=</span> <span class="va">value</span>, color <span class="op">=</span> <span class="va">series</span>, linetype <span class="op">=</span> <span class="va">series</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_color_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>theo_csr <span class="op">=</span> <span class="st">"black"</span>, kamp_csr <span class="op">=</span> <span class="st">"blue"</span>, k <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_linetype_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>theo_csr <span class="op">=</span> <span class="st">"solid"</span>, kamp_csr <span class="op">=</span> <span class="st">"solid"</span>, k <span class="op">=</span> <span class="st">"dotted"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Univariate KAMP Expectation"</span>, x <span class="op">=</span> <span class="st">"r"</span>, y <span class="op">=</span> <span class="st">"K(r)"</span>,</span>
+<span>       color <span class="op">=</span> <span class="st">"Series"</span>, linetype <span class="op">=</span> <span class="st">"Series"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="kamp_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="kamp_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="100%"></p>
 <p>Looking at the plot, we can see that the KAMP CSR (blue line) is
 slightly higher than the theoretical CSR (black line) at larger
 distances. This result aligns with our expectations, as, if we view the
-plots of the first sample image, the first image is more inhomogenous -
-i.e. there are large holes/“patches” of empty space that could make the
-immune cells appear more clustered than expected under CSR.</p>
+plots of the first sample image, the first image is more inhomogeneous -
+i.e. there are large holes that could make the immune cells appear more
+clustered than expected under CSR.</p>
 <p>Let’s plot the differences between k and the theo_csr and kamp_csr to
-get a better idea:</p>
+get a better idea of what’s happening to Ripley’s K:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">univ_kamp</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">r</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">k</span> <span class="op">-</span> <span class="va">kamp_csr</span>, color <span class="op">=</span> <span class="st">"k - kamp_csr"</span>, linetype <span class="op">=</span> <span class="st">"k - kamp_csr"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">k</span> <span class="op">-</span> <span class="va">theo_csr</span>, color <span class="op">=</span> <span class="st">"k - theo_csr"</span>, linetype <span class="op">=</span> <span class="st">"k - theo_csr"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, color <span class="op">=</span> <span class="st">"gray"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_color_manual</a></span><span class="op">(</span></span>
-<span>    values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>      <span class="st">"k - theo_csr"</span> <span class="op">=</span> <span class="st">"red"</span>,</span>
-<span>      <span class="st">"k - kamp_csr"</span> <span class="op">=</span> <span class="st">"blue"</span></span>
-<span>    <span class="op">)</span></span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_linetype_manual</a></span><span class="op">(</span></span>
-<span>    values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>      <span class="st">"k - theo_csr"</span> <span class="op">=</span> <span class="st">"solid"</span>,</span>
-<span>      <span class="st">"k - kamp_csr"</span> <span class="op">=</span> <span class="st">"solid"</span></span>
-<span>    <span class="op">)</span></span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
-<span>    title <span class="op">=</span> <span class="st">"Univariate KAMP Expectation - differences"</span>,</span>
-<span>    x <span class="op">=</span> <span class="st">"r"</span>,</span>
-<span>    y <span class="op">=</span> <span class="st">"Value"</span>,</span>
-<span>    color <span class="op">=</span> <span class="st">"Series"</span>,</span>
-<span>    linetype <span class="op">=</span> <span class="st">"Series"</span></span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html" class="external-link">transmute</a></span><span class="op">(</span><span class="va">r</span>,</span>
+<span>            `k - kamp_csr` <span class="op">=</span> <span class="va">k</span> <span class="op">-</span> <span class="va">kamp_csr</span>,</span>
+<span>            `k - theo_csr` <span class="op">=</span> <span class="va">k</span> <span class="op">-</span> <span class="va">theo_csr</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="op">-</span><span class="va">r</span>, names_to <span class="op">=</span> <span class="st">"series"</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">r</span>, y <span class="op">=</span> <span class="va">value</span>, color <span class="op">=</span> <span class="va">series</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, color <span class="op">=</span> <span class="st">"grey60"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_color_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"k - theo_csr"</span> <span class="op">=</span> <span class="st">"red"</span>, <span class="st">"k - kamp_csr"</span> <span class="op">=</span> <span class="st">"blue"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Observed K minus expected K"</span>, x <span class="op">=</span> <span class="st">"r"</span>, y <span class="op">=</span> <span class="st">"Difference"</span>,</span>
+<span>       color <span class="op">=</span> <span class="st">"Series"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="kamp_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="kamp_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="100%"></p>
 <p>As expected, the difference between k and the theoretical CSR values
 tended to be higher than the difference between k and the KAMP CSR
 values, indicating that the KAMP CSR seems to do a better job accounting
-for the inhomogenous tissue quality.</p>
+for the inhomogeneous tissue quality.</p>
 </div>
 <div class="section level4">
 <h4 id="variance">Variance<a class="anchor" aria-label="anchor" href="#variance"></a>
 </h4>
 <p>To calculate the variance of the KAMP expectation, we still use the
 kamp() function, but we set <code>variance = TRUE</code>. This will
-compute the variance of the KAMP expectation at each distance
+compute the variance of K under the permutation null at each distance
 <code>r</code>. The new output will include all the same columns as
-before, but with additional column <code>var</code> that contains the
-variance of the KAMP expectation at each distance, and a
-<code>p-val</code> column that contains the p-value for the variance
-test.</p>
-<p><strong>Note:</strong> <code>variance = TRUE</code> is not compatible
-with <code>thin = TRUE</code>. If both are set to TRUE, a warning will
-be thrown and variance will still be calculated, but the results may be
-unreliable.</p>
+before, but with an additional column <code>var</code> that contains the
+variance of K under the permutation null at each distance, and a
+<code>pvalue</code> column that contains a one-sided p-value for K being
+larger than expected (clustering).</p>
+<p><strong>Note:</strong> Using <code>variance = TRUE</code> with
+<code>thin = TRUE</code> is not recommended. If both are set to TRUE, a
+warning will be given and the variance will still be calculated, but the
+results should be interpreted cautiously.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">univ_kamp_var</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/kamp.html">kamp</a></span><span class="op">(</span><span class="va">univ_data</span>,</span>
 <span>                      rvals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">100</span>, by <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
@@ -504,15 +450,19 @@ unreliable.</p>
 <p>We can visualize the variance of the KAMP expectation using
 <code>ggplot2</code>:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co">#devtools::load_all()</span></span>
-<span></span>
-<span><span class="va">univ_kamp_var</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">r</span>, y <span class="op">=</span> <span class="va">var</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, color <span class="op">=</span> <span class="st">"blue"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Univariate KAMP Variance"</span>, x <span class="op">=</span> <span class="st">"r"</span>, y <span class="op">=</span> <span class="st">"Variance"</span><span class="op">)</span> <span class="op">+</span></span>
+<code class="sourceCode R"><span><span class="va">univ_kamp_var</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>lower <span class="op">=</span> <span class="va">kamp_csr</span> <span class="op">-</span> <span class="fl">1.96</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">var</span><span class="op">)</span>,</span>
+<span>         upper <span class="op">=</span> <span class="va">kamp_csr</span> <span class="op">+</span> <span class="fl">1.96</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">var</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">r</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_ribbon.html" class="external-link">geom_ribbon</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">lower</span>, ymax <span class="op">=</span> <span class="va">upper</span><span class="op">)</span>, fill <span class="op">=</span> <span class="st">"blue"</span>, alpha <span class="op">=</span> <span class="fl">0.15</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">theo_csr</span>, color <span class="op">=</span> <span class="st">"theo_csr"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">kamp_csr</span>, color <span class="op">=</span> <span class="st">"kamp_csr"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">k</span>, color <span class="op">=</span> <span class="st">"k"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span>, linetype <span class="op">=</span> <span class="st">"dotted"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_color_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>theo_csr <span class="op">=</span> <span class="st">"black"</span>, kamp_csr <span class="op">=</span> <span class="st">"blue"</span>, k <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Observed K vs. KAMP expectation (±1.96 SD)"</span>,</span>
+<span>       x <span class="op">=</span> <span class="st">"r"</span>, y <span class="op">=</span> <span class="st">"K(r)"</span>, color <span class="op">=</span> <span class="st">"Series"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="kamp_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="kamp_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 </div>
 <div class="section level3">
@@ -521,9 +471,10 @@ unreliable.</p>
 <div class="section level4">
 <h4 id="subsetting-data-1">Subsetting Data<a class="anchor" aria-label="anchor" href="#subsetting-data-1"></a>
 </h4>
-<p>For bivariate analysis, we can subset our <code>ovarian_df</code>
-dataframe to include two types of immune cells and background cells. In
-this example, we will use “helper t cells” and “cytotoxic t cells”.</p>
+<p>For bivariate analysis, we use the same first image and compare two
+cell types from the <code>phenotype</code> column: “helper t cell” and
+“cytotoxic t cell”. All other cells in the image are treated as
+background.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">ovarian_df</span><span class="op">$</span><span class="va">sample_id</span><span class="op">)</span></span>
 <span><span class="va">biv_data</span> <span class="op">&lt;-</span> <span class="va">ovarian_df</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> </span>
@@ -548,6 +499,27 @@ this example, we will use “helper t cells” and “cytotoxic t cells”.</p>
 <span><span class="co">#&gt; 4 background     tumor</span></span>
 <span><span class="co">#&gt; 5 background     other</span></span>
 <span><span class="co">#&gt; 6 background     tumor</span></span></code></pre></div>
+<p>Here’s the first image colored by the two cell types we’re comparing.
+All other cells are in grey.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">biv_data</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>cell_type <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/case-and-replace-when.html" class="external-link">case_when</a></span><span class="op">(</span></span>
+<span>    <span class="va">phenotype</span> <span class="op">==</span> <span class="st">"helper t cell"</span> <span class="op">~</span> <span class="st">"helper t cell"</span>,</span>
+<span>    <span class="va">phenotype</span> <span class="op">==</span> <span class="st">"cytotoxic t cell"</span> <span class="op">~</span> <span class="st">"cytotoxic t cell"</span>,</span>
+<span>    <span class="cn">TRUE</span> <span class="op">~</span> <span class="st">"other"</span></span>
+<span>  <span class="op">)</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">cell_type</span> <span class="op">!=</span> <span class="st">"other"</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> <span class="co"># draw the two T cell types on top</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, color <span class="op">=</span> <span class="va">cell_type</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_color_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"helper t cell"</span> <span class="op">=</span> <span class="st">"#2166AC"</span>,</span>
+<span>                                <span class="st">"cytotoxic t cell"</span> <span class="op">=</span> <span class="st">"#B2182B"</span>,</span>
+<span>                                <span class="st">"other"</span> <span class="op">=</span> <span class="st">"grey85"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guides.html" class="external-link">guides</a></span><span class="op">(</span>color <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guide_legend.html" class="external-link">guide_legend</a></span><span class="op">(</span>override.aes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_equal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Image 1"</span>, color <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="kamp_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level4">
 <h4 id="expectation-1">Expectation<a class="anchor" aria-label="anchor" href="#expectation-1"></a>
@@ -555,7 +527,7 @@ this example, we will use “helper t cells” and “cytotoxic t cells”.</p>
 <p>To calculate the KAMP expectation for bivariate data, we set
 <code>univariate = FALSE</code> and specify the marks variables for both
 marks.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="va">biv_kamp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/kamp.html">kamp</a></span><span class="op">(</span>df <span class="op">=</span> <span class="va">biv_data</span>,</span>
 <span>                 rvals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">100</span>, by <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
@@ -574,41 +546,22 @@ marks.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>    30  <span style="text-decoration: underline;">7</span>386.    <span style="text-decoration: underline;">2</span>827.    <span style="text-decoration: underline;">4</span>527. <span style="text-decoration: underline;">2</span>859.</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>    40  <span style="text-decoration: underline;">8</span>745.    <span style="text-decoration: underline;">5</span>027.    <span style="text-decoration: underline;">7</span>727. <span style="text-decoration: underline;">1</span>017.</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>    50 <span style="text-decoration: underline;">13</span>191.    <span style="text-decoration: underline;">7</span>854.   <span style="text-decoration: underline;">11</span>713. <span style="text-decoration: underline;">1</span>478.</span></span></code></pre></div>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">biv_kamp</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">r</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">theo_csr</span>, color <span class="op">=</span> <span class="st">"theo_csr"</span>, linetype <span class="op">=</span> <span class="st">"theo_csr"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">kamp</span>, color <span class="op">=</span> <span class="st">"kamp"</span>, linetype <span class="op">=</span> <span class="st">"kamp"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">k</span>, color <span class="op">=</span> <span class="st">"k"</span>, linetype <span class="op">=</span> <span class="st">"k"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, color <span class="op">=</span> <span class="st">"gray"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_color_manual</a></span><span class="op">(</span></span>
-<span>    values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>      <span class="st">"theo_csr"</span> <span class="op">=</span> <span class="st">"black"</span>,</span>
-<span>      <span class="st">"kamp"</span> <span class="op">=</span> <span class="st">"blue"</span>,</span>
-<span>      <span class="st">"k"</span> <span class="op">=</span> <span class="st">"red"</span></span>
-<span>    <span class="op">)</span></span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_linetype_manual</a></span><span class="op">(</span></span>
-<span>    values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>      <span class="st">"theo_csr"</span> <span class="op">=</span> <span class="st">"solid"</span>,</span>
-<span>      <span class="st">"kamp"</span> <span class="op">=</span> <span class="st">"dotted"</span>,</span>
-<span>      <span class="st">"k"</span> <span class="op">=</span> <span class="st">"dotted"</span></span>
-<span>    <span class="op">)</span></span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
-<span>    title <span class="op">=</span> <span class="st">"Bivariate KAMP Expectation"</span>,</span>
-<span>    x <span class="op">=</span> <span class="st">"r"</span>,</span>
-<span>    y <span class="op">=</span> <span class="st">"Value"</span>,</span>
-<span>    color <span class="op">=</span> <span class="st">"Series"</span>,</span>
-<span>    linetype <span class="op">=</span> <span class="st">"Series"</span></span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">k</span>, <span class="va">theo_csr</span>, <span class="va">kamp_csr</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"series"</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">r</span>, y <span class="op">=</span> <span class="va">value</span>, color <span class="op">=</span> <span class="va">series</span>, linetype <span class="op">=</span> <span class="va">series</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_color_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>theo_csr <span class="op">=</span> <span class="st">"black"</span>, kamp_csr <span class="op">=</span> <span class="st">"blue"</span>, k <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_linetype_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>theo_csr <span class="op">=</span> <span class="st">"solid"</span>, kamp_csr <span class="op">=</span> <span class="st">"solid"</span>, k <span class="op">=</span> <span class="st">"dotted"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Bivariate KAMP Expectation"</span>, x <span class="op">=</span> <span class="st">"r"</span>, y <span class="op">=</span> <span class="st">"K(r)"</span>,</span>
+<span>       color <span class="op">=</span> <span class="st">"Series"</span>, linetype <span class="op">=</span> <span class="st">"Series"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="kamp_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="kamp_files/figure-html/unnamed-chunk-15-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level4">
 <h4 id="variance-1">Variance<a class="anchor" aria-label="anchor" href="#variance-1"></a>
 </h4>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">biv_kamp_var</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/kamp.html">kamp</a></span><span class="op">(</span>df <span class="op">=</span> <span class="va">biv_data</span>,</span>
 <span>                     rvals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">100</span>, by <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
 <span>                     univariate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -627,14 +580,20 @@ marks.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>    30  <span style="text-decoration: underline;">7</span>361.    <span style="text-decoration: underline;">2</span>827.    <span style="text-decoration: underline;">4</span>515. <span style="text-decoration: underline;">2</span>846. 1<span style="text-decoration: underline;">601</span>329.   0.012<span style="text-decoration: underline;">3</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>    40  <span style="text-decoration: underline;">8</span>712.    <span style="text-decoration: underline;">5</span>027.    <span style="text-decoration: underline;">7</span>698. <span style="text-decoration: underline;">1</span>014. 2<span style="text-decoration: underline;">886</span>001.   0.275 </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>    50 <span style="text-decoration: underline;">13</span>126.    <span style="text-decoration: underline;">7</span>854.   <span style="text-decoration: underline;">11</span>654. <span style="text-decoration: underline;">1</span>472. 4<span style="text-decoration: underline;">643</span>398.   0.247</span></span></code></pre></div>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">biv_kamp_var</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">r</span>, y <span class="op">=</span> <span class="va">var</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, color <span class="op">=</span> <span class="st">"blue"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Bivariate KAMP Variance"</span>, x <span class="op">=</span> <span class="st">"r"</span>, y <span class="op">=</span> <span class="st">"Variance"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>lower <span class="op">=</span> <span class="va">kamp_csr</span> <span class="op">-</span> <span class="fl">1.96</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">var</span><span class="op">)</span>,</span>
+<span>         upper <span class="op">=</span> <span class="va">kamp_csr</span> <span class="op">+</span> <span class="fl">1.96</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">var</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">r</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_ribbon.html" class="external-link">geom_ribbon</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">lower</span>, ymax <span class="op">=</span> <span class="va">upper</span><span class="op">)</span>, fill <span class="op">=</span> <span class="st">"blue"</span>, alpha <span class="op">=</span> <span class="fl">0.15</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">theo_csr</span>, color <span class="op">=</span> <span class="st">"theo_csr"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">kamp_csr</span>, color <span class="op">=</span> <span class="st">"kamp_csr"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">k</span>, color <span class="op">=</span> <span class="st">"k"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span>, linetype <span class="op">=</span> <span class="st">"dotted"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_color_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>theo_csr <span class="op">=</span> <span class="st">"black"</span>, kamp_csr <span class="op">=</span> <span class="st">"blue"</span>, k <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Bivariate: observed K vs. KAMP expectation (±1.96 SD)"</span>,</span>
+<span>       x <span class="op">=</span> <span class="st">"r"</span>, y <span class="op">=</span> <span class="st">"K(r)"</span>, color <span class="op">=</span> <span class="st">"Series"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="kamp_files/figure-html/unnamed-chunk-16-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="kamp_files/figure-html/unnamed-chunk-17-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 </div>
 </div>
@@ -650,7 +609,7 @@ and 1. This helps with performance on large datasets.</p>
 <div class="section level4">
 <h4 id="expectation-2">Expectation<a class="anchor" aria-label="anchor" href="#expectation-2"></a>
 </h4>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">ovarian_df</span><span class="op">$</span><span class="va">sample_id</span><span class="op">)</span></span>
 <span><span class="va">mark_var</span> <span class="op">&lt;-</span> <span class="st">"immune"</span></span>
 <span><span class="va">univ_data</span> <span class="op">&lt;-</span> <span class="va">ovarian_df</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">sample_id</span> <span class="op">==</span> <span class="va">ids</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
@@ -678,41 +637,22 @@ and 1. This helps with performance on large datasets.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>    80 <span style="text-decoration: underline;">43</span>318.   <span style="text-decoration: underline;">20</span>106.   <span style="text-decoration: underline;">28</span>137. <span style="text-decoration: underline;">15</span>181.</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>    90 <span style="text-decoration: underline;">51</span>432.   <span style="text-decoration: underline;">25</span>447.   <span style="text-decoration: underline;">35</span>125. <span style="text-decoration: underline;">16</span>307.</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span>   100 <span style="text-decoration: underline;">59</span>610.   <span style="text-decoration: underline;">31</span>416.   <span style="text-decoration: underline;">42</span>752. <span style="text-decoration: underline;">16</span>858.</span></span></code></pre></div>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">univ_kamp_lite</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">r</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">theo_csr</span>, color <span class="op">=</span> <span class="st">"theo_csr"</span>, linetype <span class="op">=</span> <span class="st">"theo_csr"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">kamp</span>, color <span class="op">=</span> <span class="st">"kamp"</span>, linetype <span class="op">=</span> <span class="st">"kamp"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">k</span>, color <span class="op">=</span> <span class="st">"k"</span>, linetype <span class="op">=</span> <span class="st">"k"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, color <span class="op">=</span> <span class="st">"gray"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_color_manual</a></span><span class="op">(</span></span>
-<span>    values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>      <span class="st">"theo_csr"</span> <span class="op">=</span> <span class="st">"black"</span>,</span>
-<span>      <span class="st">"kamp"</span> <span class="op">=</span> <span class="st">"blue"</span>,</span>
-<span>      <span class="st">"k"</span> <span class="op">=</span> <span class="st">"red"</span></span>
-<span>    <span class="op">)</span></span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_linetype_manual</a></span><span class="op">(</span></span>
-<span>    values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>      <span class="st">"theo_csr"</span> <span class="op">=</span> <span class="st">"solid"</span>,</span>
-<span>      <span class="st">"kamp"</span> <span class="op">=</span> <span class="st">"dotted"</span>,</span>
-<span>      <span class="st">"k"</span> <span class="op">=</span> <span class="st">"dotted"</span></span>
-<span>    <span class="op">)</span></span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
-<span>    title <span class="op">=</span> <span class="st">"Univariate KAMP-lite Expectation"</span>,</span>
-<span>    x <span class="op">=</span> <span class="st">"r"</span>,</span>
-<span>    y <span class="op">=</span> <span class="st">"Value"</span>,</span>
-<span>    color <span class="op">=</span> <span class="st">"Series"</span>,</span>
-<span>    linetype <span class="op">=</span> <span class="st">"Series"</span></span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">k</span>, <span class="va">theo_csr</span>, <span class="va">kamp_csr</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"series"</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">r</span>, y <span class="op">=</span> <span class="va">value</span>, color <span class="op">=</span> <span class="va">series</span>, linetype <span class="op">=</span> <span class="va">series</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_color_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>theo_csr <span class="op">=</span> <span class="st">"black"</span>, kamp_csr <span class="op">=</span> <span class="st">"blue"</span>, k <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_linetype_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>theo_csr <span class="op">=</span> <span class="st">"solid"</span>, kamp_csr <span class="op">=</span> <span class="st">"solid"</span>, k <span class="op">=</span> <span class="st">"dotted"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Univariate KAMP-lite Expectation"</span>, x <span class="op">=</span> <span class="st">"r"</span>, y <span class="op">=</span> <span class="st">"K(r)"</span>,</span>
+<span>       color <span class="op">=</span> <span class="st">"Series"</span>, linetype <span class="op">=</span> <span class="st">"Series"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="kamp_files/figure-html/unnamed-chunk-18-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="kamp_files/figure-html/unnamed-chunk-19-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level4">
 <h4 id="variance-2">Variance<a class="anchor" aria-label="anchor" href="#variance-2"></a>
 </h4>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">univ_kamp_lite_var</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/kamp.html">kamp</a></span><span class="op">(</span>df <span class="op">=</span> <span class="va">univ_data</span>,</span>
 <span>                           rvals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">100</span>, by <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
 <span>                           univariate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -744,7 +684,7 @@ and 1. This helps with performance on large datasets.</p>
 <div class="section level3">
 <h3 id="bivariate-1">Bivariate<a class="anchor" aria-label="anchor" href="#bivariate-1"></a>
 </h3>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">ovarian_df</span><span class="op">$</span><span class="va">sample_id</span><span class="op">)</span></span>
 <span><span class="va">biv_data</span> <span class="op">&lt;-</span> <span class="va">ovarian_df</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span> </span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">sample_id</span> <span class="op">==</span> <span class="va">ids</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="co">#%&gt;%</span></span>
@@ -771,7 +711,7 @@ and 1. This helps with performance on large datasets.</p>
 <div class="section level4">
 <h4 id="expectation-3">Expectation<a class="anchor" aria-label="anchor" href="#expectation-3"></a>
 </h4>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">biv_kamp_lite</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/kamp.html">kamp</a></span><span class="op">(</span>df <span class="op">=</span> <span class="va">biv_data</span>,</span>
 <span>                      rvals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">100</span>, by <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
 <span>                      univariate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -791,41 +731,22 @@ and 1. This helps with performance on large datasets.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>    30 <span style="text-decoration: underline;">10</span>028.    <span style="text-decoration: underline;">2</span>827.    <span style="text-decoration: underline;">4</span>543. <span style="text-decoration: underline;">5</span>484.</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>    40 <span style="text-decoration: underline;">10</span>028.    <span style="text-decoration: underline;">5</span>027.    <span style="text-decoration: underline;">7</span>720. <span style="text-decoration: underline;">2</span>308.</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>    50 <span style="text-decoration: underline;">13</span>948.    <span style="text-decoration: underline;">7</span>854.   <span style="text-decoration: underline;">11</span>725. <span style="text-decoration: underline;">2</span>223.</span></span></code></pre></div>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">biv_kamp_lite</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">r</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">theo_csr</span>, color <span class="op">=</span> <span class="st">"theo_csr"</span>, linetype <span class="op">=</span> <span class="st">"theo_csr"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">kamp</span>, color <span class="op">=</span> <span class="st">"kamp"</span>, linetype <span class="op">=</span> <span class="st">"kamp"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">k</span>, color <span class="op">=</span> <span class="st">"k"</span>, linetype <span class="op">=</span> <span class="st">"k"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, color <span class="op">=</span> <span class="st">"gray"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_color_manual</a></span><span class="op">(</span></span>
-<span>    values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>      <span class="st">"theo_csr"</span> <span class="op">=</span> <span class="st">"black"</span>,</span>
-<span>      <span class="st">"kamp"</span> <span class="op">=</span> <span class="st">"blue"</span>,</span>
-<span>      <span class="st">"k"</span> <span class="op">=</span> <span class="st">"red"</span></span>
-<span>    <span class="op">)</span></span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_linetype_manual</a></span><span class="op">(</span></span>
-<span>    values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>      <span class="st">"theo_csr"</span> <span class="op">=</span> <span class="st">"solid"</span>,</span>
-<span>      <span class="st">"kamp"</span> <span class="op">=</span> <span class="st">"dotted"</span>,</span>
-<span>      <span class="st">"k"</span> <span class="op">=</span> <span class="st">"dotted"</span></span>
-<span>    <span class="op">)</span></span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
-<span>    title <span class="op">=</span> <span class="st">"Bivariate KAMP-lite Expectation"</span>,</span>
-<span>    x <span class="op">=</span> <span class="st">"r"</span>,</span>
-<span>    y <span class="op">=</span> <span class="st">"Value"</span>,</span>
-<span>    color <span class="op">=</span> <span class="st">"Series"</span>,</span>
-<span>    linetype <span class="op">=</span> <span class="st">"Series"</span></span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html" class="external-link">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">k</span>, <span class="va">theo_csr</span>, <span class="va">kamp_csr</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"series"</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">r</span>, y <span class="op">=</span> <span class="va">value</span>, color <span class="op">=</span> <span class="va">series</span>, linetype <span class="op">=</span> <span class="va">series</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_color_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>theo_csr <span class="op">=</span> <span class="st">"black"</span>, kamp_csr <span class="op">=</span> <span class="st">"blue"</span>, k <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_linetype_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>theo_csr <span class="op">=</span> <span class="st">"solid"</span>, kamp_csr <span class="op">=</span> <span class="st">"solid"</span>, k <span class="op">=</span> <span class="st">"dotted"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Bivariate KAMP-lite Expectation"</span>, x <span class="op">=</span> <span class="st">"r"</span>, y <span class="op">=</span> <span class="st">"K(r)"</span>,</span>
+<span>       color <span class="op">=</span> <span class="st">"Series"</span>, linetype <span class="op">=</span> <span class="st">"Series"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="kamp_files/figure-html/unnamed-chunk-22-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="kamp_files/figure-html/unnamed-chunk-23-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level4">
 <h4 id="variance-3">Variance<a class="anchor" aria-label="anchor" href="#variance-3"></a>
 </h4>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">biv_kamp_lite_var</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/kamp.html">kamp</a></span><span class="op">(</span>df <span class="op">=</span> <span class="va">biv_data</span>,</span>
 <span>                          rvals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">100</span>, by <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
 <span>                          univariate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -848,64 +769,63 @@ and 1. This helps with performance on large datasets.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>    30  <span style="text-decoration: underline;">6</span>337.    <span style="text-decoration: underline;">2</span>827.    <span style="text-decoration: underline;">4</span>597. <span style="text-decoration: underline;">1</span>740.  3<span style="text-decoration: underline;">382</span>062.   0.172</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>    40  <span style="text-decoration: underline;">7</span>760.    <span style="text-decoration: underline;">5</span>027.    <span style="text-decoration: underline;">7</span>801.  -<span style="color: #BB0000;">41.3</span> 5<span style="text-decoration: underline;">969</span>226.   0.507</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>    50 <span style="text-decoration: underline;">14</span>199.    <span style="text-decoration: underline;">7</span>854.   <span style="text-decoration: underline;">11</span>803. <span style="text-decoration: underline;">2</span>397.  9<span style="text-decoration: underline;">457</span>495.   0.218</span></span></code></pre></div>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">biv_kamp_lite_var</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">r</span>, y <span class="op">=</span> <span class="va">var</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, color <span class="op">=</span> <span class="st">"blue"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Bivariate KAMP lite Variance"</span>, x <span class="op">=</span> <span class="st">"r"</span>, y <span class="op">=</span> <span class="st">"Variance"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>lower <span class="op">=</span> <span class="va">kamp_csr</span> <span class="op">-</span> <span class="fl">1.96</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">var</span><span class="op">)</span>,</span>
+<span>         upper <span class="op">=</span> <span class="va">kamp_csr</span> <span class="op">+</span> <span class="fl">1.96</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">var</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">r</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_ribbon.html" class="external-link">geom_ribbon</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>ymin <span class="op">=</span> <span class="va">lower</span>, ymax <span class="op">=</span> <span class="va">upper</span><span class="op">)</span>, fill <span class="op">=</span> <span class="st">"blue"</span>, alpha <span class="op">=</span> <span class="fl">0.15</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">theo_csr</span>, color <span class="op">=</span> <span class="st">"theo_csr"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">kamp_csr</span>, color <span class="op">=</span> <span class="st">"kamp_csr"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">k</span>, color <span class="op">=</span> <span class="st">"k"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span>, linetype <span class="op">=</span> <span class="st">"dotted"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_color_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>theo_csr <span class="op">=</span> <span class="st">"black"</span>, kamp_csr <span class="op">=</span> <span class="st">"blue"</span>, k <span class="op">=</span> <span class="st">"red"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Bivariate KAMP-lite: observed K vs. KAMP expectation (±1.96 SD)"</span>,</span>
+<span>       x <span class="op">=</span> <span class="st">"r"</span>, y <span class="op">=</span> <span class="st">"K(r)"</span>, color <span class="op">=</span> <span class="st">"Series"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="kamp_files/figure-html/unnamed-chunk-24-1.png" class="r-plt" alt="" width="700"></p>
+<p><img src="kamp_files/figure-html/unnamed-chunk-25-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 </div>
 </div>
 <div class="section level2">
 <h2 id="troubleshooting">Troubleshooting<a class="anchor" aria-label="anchor" href="#troubleshooting"></a>
 </h2>
-<p>A few messages/errors you may encounter, and what they mean:</p>
+<p>Some messages and errors you might run into:</p>
 <ul>
-<li><p><strong>“We expect the dataframe to be a single point
-process…”</strong> – this is an informational message (not an error),
-printed every time <code><a href="../reference/kamp.html">kamp()</a></code>/<code><a href="../reference/check_inputs.html">check_inputs()</a></code> runs.
-If your dataframe actually contains multiple images/samples, subset it
-to one <code>sample_id</code> (as we do throughout this vignette) before
-calling <code><a href="../reference/kamp.html">kamp()</a></code>, and loop over samples yourself.</p></li>
-<li><p><strong><code>mark1 is not a mark in the point pattern object</code></strong>
-– the value you passed to <code>mark1</code> (or <code>mark2</code>)
-doesn’t match any level of the marks column exactly, including case and
-whitespace. Check <code>unique(your_df[[mark_var]])</code> to see the
-exact values available.</p></li>
-<li><p><strong><code>mark_var must be supplied and cannot be NULL or empty</code></strong>
-– you passed a plain data.frame as <code>df</code> but didn’t specify
-<code>mark_var</code>. This is only required when <code>df</code> isn’t
-already a <code>ppp</code> object.</p></li>
-<li><p><strong><code>The mark_var column must have at least two unique values</code></strong>
-– <code><a href="../reference/kamp.html">kamp()</a></code> needs at least two distinct mark values (e.g. your
-mark of interest plus “everything else”) to compare against.</p></li>
-<li><p><strong>“Variance calculation with KAMP-lite is not
-recommended”</strong> – thinning (<code>thin = TRUE</code>) randomly
-drops points, which adds noise on top of the variance KAMP already
-estimates; results with both <code>thin = TRUE</code> and
-<code>variance = TRUE</code> are usable but should be interpreted
-cautiously.</p></li>
+<li><p>“We expect the dataframe to be a single point process…”: this
+prints every time <code><a href="../reference/kamp.html">kamp()</a></code> runs and isn’t an error. It’s a
+reminder that if your dataframe has multiple images, you should subset
+to one <code>sample_id</code> at a time (like we do in this vignette)
+and loop over them.</p></li>
+<li><p><code>mark1 is not a mark in the point pattern object</code>: the
+value you gave <code>mark1</code> (or <code>mark2</code>) doesn’t
+exactly match any value in the marks column. Check
+<code>unique(your_df[[mark_var]])</code> to see what’s there.</p></li>
+<li><p><code>mark_var must be supplied and cannot be NULL or empty</code>:
+you passed in a dataframe but didn’t set <code>mark_var</code> (or left
+it empty).</p></li>
+<li><p><code>The mark_var column must have at least two unique values</code>:
+<code><a href="../reference/kamp.html">kamp()</a></code> needs at least two different marks (e.g. immune and
+background) to compare.</p></li>
+<li><p>“Variance calculation with KAMP-lite is not recommended”:
+thinning randomly drops points, which adds extra noise on top of what
+the KAMP variance accounts for, so take results with both
+<code>thin = TRUE</code> and <code>variance = TRUE</code> with a grain
+of salt.</p></li>
 </ul>
 </div>
 <div class="section level2">
 <h2 id="next-steps">Next Steps<a class="anchor" aria-label="anchor" href="#next-steps"></a>
 </h2>
 <ul>
-<li>See the <a href="https://dliao1.github.io/KAMP/">README</a> for a
-condensed summary of <code><a href="../reference/kamp.html">kamp()</a></code>’s arguments and output
-columns.</li>
-<li>
-<code><a href="../reference/kamp.html">?kamp</a></code>, <code><a href="../reference/kamp_expectation.html">?kamp_expectation</a></code>,
-<code><a href="../reference/kamp_variance.html">?kamp_variance</a></code>, <code><a href="../reference/kamp_expectation_biv.html">?kamp_expectation_biv</a></code>, and
-<code><a href="../reference/kamp_variance_biv.html">?kamp_variance_biv</a></code> document every argument in detail,
-including the lower-level functions that <code><a href="../reference/kamp.html">kamp()</a></code> dispatches
-to.</li>
-<li>Questions or issues? Please open one on <a href="https://github.com/dliao1/KAMP/issues" class="external-link">GitHub</a>.</li>
+<li>The <a href="https://dliao1.github.io/KAMP/">README</a> has a
+shorter summary of <code><a href="../reference/kamp.html">kamp()</a></code>’s arguments and output.</li>
+<li>See <code><a href="../reference/kamp.html">?kamp</a></code> for all the arguments, and
+<code><a href="../reference/kamp_expectation.html">?kamp_expectation</a></code>, <code><a href="../reference/kamp_variance.html">?kamp_variance</a></code>,
+<code><a href="../reference/kamp_expectation_biv.html">?kamp_expectation_biv</a></code>, and <code><a href="../reference/kamp_variance_biv.html">?kamp_variance_biv</a></code>
+for the lower-level functions that <code><a href="../reference/kamp.html">kamp()</a></code> calls.</li>
+<li>If you run into problems, feel free to open an issue on <a href="https://github.com/dliao1/KAMP/issues" class="external-link">GitHub</a>.</li>
 </ul>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">#&gt; Platform: x86_64-pc-linux-gnu</span></span>
@@ -932,12 +852,12 @@ to.</li>
 <span><span class="co">#&gt;  [4] spatstat.data_3.1-9   lubridate_1.9.5       forcats_1.0.1        </span></span>
 <span><span class="co">#&gt;  [7] stringr_1.6.0         dplyr_1.2.1           purrr_1.2.2          </span></span>
 <span><span class="co">#&gt; [10] readr_2.2.0           tidyr_1.3.2           tibble_3.3.1         </span></span>
-<span><span class="co">#&gt; [13] ggplot2_4.0.3         tidyverse_2.0.0       KAMP_0.0.0.9000      </span></span>
+<span><span class="co">#&gt; [13] ggplot2_4.0.4         tidyverse_2.0.0       KAMP_0.0.0.9000      </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] gtable_0.3.6           xfun_0.62              bslib_0.12.0          </span></span>
 <span><span class="co">#&gt;  [4] spatstat.sparse_3.2-0  lattice_0.23-1         tzdb_0.5.0            </span></span>
-<span><span class="co">#&gt;  [7] vctrs_0.7.3            tools_4.6.2            spatstat.utils_3.2-5  </span></span>
+<span><span class="co">#&gt;  [7] vctrs_0.7.3            tools_4.6.2            spatstat.utils_3.2-6  </span></span>
 <span><span class="co">#&gt; [10] generics_0.1.4         goftest_1.2-3          pkgconfig_2.0.3       </span></span>
 <span><span class="co">#&gt; [13] Matrix_1.7-6           RColorBrewer_1.1-3     S7_0.2.2              </span></span>
 <span><span class="co">#&gt; [16] desc_1.4.3             lifecycle_1.0.5        compiler_4.6.2        </span></span>
@@ -950,10 +870,10 @@ to.</li>
 <span><span class="co">#&gt; [37] fastmap_1.2.0          grid_4.6.2             cli_3.6.6             </span></span>
 <span><span class="co">#&gt; [40] magrittr_2.0.5         withr_3.0.3            tensor_1.5.1          </span></span>
 <span><span class="co">#&gt; [43] scales_1.4.0           timechange_0.4.0       rmarkdown_2.32        </span></span>
-<span><span class="co">#&gt; [46] otel_0.2.0             scSpatialSIM_0.1.4     ragg_1.5.2            </span></span>
+<span><span class="co">#&gt; [46] otel_0.3.0             scSpatialSIM_0.1.4     ragg_1.5.2            </span></span>
 <span><span class="co">#&gt; [49] hms_1.1.4              evaluate_1.0.5         knitr_1.52            </span></span>
 <span><span class="co">#&gt; [52] rlang_1.3.0            Rcpp_1.1.2             glue_1.8.1            </span></span>
-<span><span class="co">#&gt; [55] jsonlite_2.0.0         R6_2.6.1               systemfonts_1.3.2     </span></span>
+<span><span class="co">#&gt; [55] jsonlite_2.0.0         R6_2.6.1               systemfonts_1.3.3     </span></span>
 <span><span class="co">#&gt; [58] fs_2.1.0</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

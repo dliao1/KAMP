@@ -6,9 +6,7 @@ cross-type nearest-neighbor G function (distance from each `mark1` point
 to its nearest `mark2` point) under random relabeling of marks. Also
 returns the GAMP expectation and p-value.
 
-The pairwise sums are done in Rcpp (`gamp_sums`) from
-[`spatstat.geom::closepairs()`](https://rdrr.io/pkg/spatstat.geom/man/closepairs.html),
-so only pairs within `max(rvals)` are touched.
+The pairwise sums are done in Rcpp.
 
 ## Usage
 

@@ -5,9 +5,7 @@ Calculates Ripley's K using both the traditional Ripley's K method
 The KAMP-adjusted CSR represents a more robust baseline for K that accounts for spatial clustering or inhomogeneity
 in a point pattern compared to the traditional CSR assumption, while
 avoiding the computational burden of permuting the point pattern.
-For expectation, this function uses the spatstat package under the hood, which
-automatically uses border correction when the number of
-points in the point pattern is more than 3000.
+For expectation, this function uses the spatstat package under the hood.
 For variance, this function uses the Rcpp-accelerated implementation.
 See ?Kcross and ?Kest for more details on the K calculation methods."><meta property="og:description" content="This function computes the KAMP expectation and variance for a given point pattern.
 Calculates Ripley's K using both the traditional Ripley's K method
@@ -15,9 +13,7 @@ Calculates Ripley's K using both the traditional Ripley's K method
 The KAMP-adjusted CSR represents a more robust baseline for K that accounts for spatial clustering or inhomogeneity
 in a point pattern compared to the traditional CSR assumption, while
 avoiding the computational burden of permuting the point pattern.
-For expectation, this function uses the spatstat package under the hood, which
-automatically uses border correction when the number of
-points in the point pattern is more than 3000.
+For expectation, this function uses the spatstat package under the hood.
 For variance, this function uses the Rcpp-accelerated implementation.
 See ?Kcross and ?Kest for more details on the K calculation methods."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -38,7 +34,9 @@ See ?Kcross and ?Kest for more details on the K calculation methods."></head><bo
       <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/kamp.html">KAMP</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/bkamp.html">B-KAMP</a></li>
+    <li><a class="dropdown-item" href="../articles/gamp.html">GAMP</a></li>
+    <li><a class="dropdown-item" href="../articles/kamp.html">KAMP</a></li>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -62,9 +60,7 @@ Calculates Ripley's K using both the traditional Ripley's K method
 <p>The KAMP-adjusted CSR represents a more robust baseline for K that accounts for spatial clustering or inhomogeneity
 in a point pattern compared to the traditional CSR assumption, while
 avoiding the computational burden of permuting the point pattern.</p>
-<p>For expectation, this function uses the <code>spatstat</code> package under the hood, which
-automatically uses border correction when the number of
-points in the point pattern is more than 3000.</p>
+<p>For expectation, this function uses the <code>spatstat</code> package under the hood.</p>
 <p>For variance, this function uses the Rcpp-accelerated implementation.</p>
 <p>See <code>?Kcross</code> and <code>?Kest</code> for more details on the K calculation methods.</p>
     </div>
@@ -122,7 +118,8 @@ internally via a convex-hull window). Should contain one point process at a time
 
 
 <dt id="arg-correction">correction<a class="anchor" aria-label="anchor" href="#arg-correction"></a></dt>
-<dd><p>Type of edge correction. Defaults to translational.</p></dd>
+<dd><p>Type of edge correction: "trans" (or "translational"), "iso" (or
+"isotropic"), or "none". Defaults to translational. Border correction is not currently implemented.</p></dd>
 
 
 <dt id="arg-thin">thin<a class="anchor" aria-label="anchor" href="#arg-thin"></a></dt>

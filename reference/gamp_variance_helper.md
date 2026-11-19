@@ -1,8 +1,7 @@
 # GAMP variance helper
 
 Exact permutation expectation and variance of G, with the pair sums done
-in Rcpp (`gamp_sums`) from
-[`spatstat.geom::closepairs()`](https://rdrr.io/pkg/spatstat.geom/man/closepairs.html).
+in Rcpp.
 
 ## Usage
 

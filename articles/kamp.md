@@ -5,47 +5,42 @@
 Hello and welcome to the `KAMP` package! This package is designed to
 calculate the expectation and variance of KAMP (K adjustment by
 Analytical Moments of the Permutation distribution) for point patterns
-with marks. The package is partially built on the `spatstat` package,
-which is a powerful tool for analyzing spatial data in R. The `KAMP`
-package provides functions to simulate point patterns, calculate the
-KAMP CSR, and visualize the results. The package is designed to be
-user-friendly and easy to use, with a focus on providing clear and
-concise output. The package is still in development, and we welcome any
-feedback or suggestions for improvement. If you have any questions or
-issues, please feel free to reach out to us.
+with marks. The package is partially built on the `spatstat` package.
 
-## Before You Begin
+The `KAMP` package provides functions to simulate point patterns, and
+calculate the KAMP expectation and variance. The package is still in
+development, and we welcome any feedback or suggestions for improvement.
+If you have any questions or issues, please feel free to reach out to
+us.
 
-A few concepts that come up throughout this vignette:
+## Background
+
+Some background before we start:
 
 - **`ppp` object**: `spatstat`’s representation of a point pattern – a
   set of point locations (`x`/`y` coordinates) inside a bounding window,
-  optionally with a `marks` attribute labeling each point (e.g. by cell
-  type). [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md) can
-  build one for you from a plain data.frame, or you can pass one in
-  directly.
+  with a `marks` column labeling each point (e.g. by cell type).
+  [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md) can build
+  one for you if you pass in a dataframe with columns for x,y, and
+  marks, or you can pass one in directly.
 
-- **Ripley’s K function**: A measure of spatial clustering. For a given
-  radius `r`, K(r) roughly captures the expected number of additional
-  points within distance `r` of a typical point, normalized by point
-  density. Values higher than expected under randomness indicate
-  clustering; lower values indicate dispersion (points spread out more
-  than expected).
+- **Ripley’s K function**: A measure of spatial clustering (Ripley,
+  1977). For a given radius `r`, K(r) roughly captures the expected
+  number of additional points within distance `r` of a typical point,
+  normalized by point density. Values higher than expected under
+  randomness indicate clustering; lower values indicate dispersion
+  (points spread out more than expected).
 
 - **Complete spatial randomness (CSR)**: The null hypothesis that points
   are distributed independently and uniformly at random. The
   *theoretical* K under CSR (`theo_csr`) assumes a homogeneous point
-  density across the whole window – an assumption that’s often violated
-  in real tissue images (e.g. due to holes, folds, or regions with no
-  cells).
+  density across the whole window, which is an assumption that’s often
+  violated in real tissue images.
 
-- **KAMP**: Rather than comparing observed K only to the theoretical CSR
-  baseline, KAMP computes the expectation and variance of K under a
+- **KAMP**: KAMP computes the expectation and variance of K under a
   *permutation* null – what you’d see if the marks were randomly
-  reassigned among the existing point locations. This adapts to the
-  actual inhomogeneity of the tissue. KAMP computes this permutation
-  distribution’s moments analytically (in closed form) instead of by
-  simulating many permutations, so it stays fast even on large datasets.
+  reassigned among the existing point locations. KAMP computes this
+  permutation distribution’s moments analytically (in closed form).
 
 ## Setup
 
@@ -57,7 +52,7 @@ library(tidyverse)
 #> ── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
 #> ✔ dplyr     1.2.1     ✔ readr     2.2.0
 #> ✔ forcats   1.0.1     ✔ stringr   1.6.0
-#> ✔ ggplot2   4.0.3     ✔ tibble    3.3.1
+#> ✔ ggplot2   4.0.4     ✔ tibble    3.3.1
 #> ✔ lubridate 1.9.5     ✔ tidyr     1.3.2
 #> ✔ purrr     1.2.2     
 #> ── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
@@ -77,9 +72,8 @@ set.seed(50)
 
 ## Quick Start
 
-Here’s the whole workflow in a few lines, before we walk through it in
-more detail below: load the data, subset to a single image, and compute
-the KAMP expectation.
+Here is a snapshot of a workflow where we load data, subset it, and run
+KAMP on a single image.
 
 ``` r
 
@@ -112,8 +106,7 @@ quick_kamp
 `k` is the observed K for the “immune” cells at each radius `r`, and
 `kamp_csr` is KAMP’s adjusted null expectation for that same radius. The
 rest of this vignette walks through what these numbers mean, how to
-visualize them, and how to run bivariate and large-scale (KAMP-lite)
-analyses.
+visualize them, and how to run bivariate analyses.
 
 ## Ovarian Dataset
 
@@ -148,46 +141,27 @@ head(ovarian_df)
 #> 6 background     tumor
 ```
 
-Since we have a dataframe of multiple images, let’s go through, subset
-our dataframe by id, and plot it. The last four images were picked to
-show different patterns of immune cell clustering: one with high K, one
-with low K, and two with patchy clustering.
+Throughout this vignette we’ll use the first image. Immune cells are in
+red and background cells are in grey.
 
 ``` r
 
 ids <- unique(ovarian_df$sample_id)
-mark_var <- "immune"
 
-# labels for the images that show specific clustering patterns
-k_labels <- c(
-  "030120 P9HuP6 TMA 1-B_Core[1,7,E]_[14474,48365].im3" = "high K",
-  "030120 P9HuP6 TMA 1-A_Core[1,6,C]_[10353,49826].im3" = "low K",
-  "030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3" = "patchy K",
-  "030120 P9HuP6 TMA 1-B_Core[1,9,G]_[18855,52556].im3" = "patchy K"
-)
-
-for (id in ids) {
-  df_sub <- ovarian_df %>% filter(sample_id == id)
-  w <- convexhull.xy(df_sub$x, df_sub$y)
-  pp_obj <- ppp(df_sub$x, df_sub$y, window = w, marks = df_sub[[mark_var]])
-  
-  p <- ggplot(as_tibble(pp_obj), aes(x, y, color = marks)) +
-    geom_point(size = 0.6) +
-    scale_color_manual(values = c(immune = "#B2182B", background = "grey85")) +
-    guides(color = guide_legend(override.aes = list(size = 3))) +
-    coord_equal() +
-    labs(title = paste0("Image ", match(id, ids),
-                        if (id %in% names(k_labels)) paste0(" (", k_labels[[id]], ")") else ""),
-         caption = id, color = NULL) +
-    theme_minimal() +
-    theme(legend.position = "bottom",
-          plot.caption = element_text(size = 7, hjust = 0))
-  
-  print(p)
-}
+ovarian_df %>%
+  filter(sample_id == ids[1]) %>%
+  arrange(immune == "immune") %>% # draw immune cells on top
+  ggplot(aes(x, y, color = immune)) +
+  geom_point(size = 1) +
+  scale_color_manual(values = c(immune = "#B2182B", background = "grey85")) +
+  guides(color = guide_legend(override.aes = list(size = 3))) +
+  coord_equal() +
+  labs(title = "Image 1", color = NULL) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
 ```
 
-![](kamp_files/figure-html/unnamed-chunk-5-1.png)![](kamp_files/figure-html/unnamed-chunk-5-2.png)![](kamp_files/figure-html/unnamed-chunk-5-3.png)![](kamp_files/figure-html/unnamed-chunk-5-4.png)![](kamp_files/figure-html/unnamed-chunk-5-5.png)![](kamp_files/figure-html/unnamed-chunk-5-6.png)![](kamp_files/figure-html/unnamed-chunk-5-7.png)![](kamp_files/figure-html/unnamed-chunk-5-8.png)![](kamp_files/figure-html/unnamed-chunk-5-9.png)
+![](kamp_files/figure-html/unnamed-chunk-5-1.png)
 
 ## KAMP
 
@@ -221,8 +195,8 @@ has several parameters that allow us to customize the calculation:
 - `mark1`: The value of the marks variable for the first mark (required
   for univariate).
 
-- `mark2`: The value of the marks variable for the second mark (optional
-  for univariate).
+- `mark2`: The value of the marks variable for the second mark (required
+  for bivariate, ignored for univariate).
 
 - `variance`: A logical value indicating whether to calculate the
   variance (default is `FALSE`).
@@ -233,7 +207,9 @@ has several parameters that allow us to customize the calculation:
 - `thin`: A logical value indicating whether to use thinning (default is
   `FALSE`).
 
-- `p_thin`: Percentage to thin by (default is `0.5`).
+- `p_thin`: The proportion of points to randomly remove when thinning
+  (default is `0.5`). For example, `p_thin = 0.3` keeps 70% of the
+  points.
 
 For univariate data, we only need to specify one marks variable. In this
 case, we set `univariate = TRUE` and `variance = FALSE` (the default).
@@ -249,15 +225,14 @@ case, we set `univariate = TRUE` and `variance = FALSE` (the default).
 the window’s boundary have fewer visible neighbors than points in the
 interior, which can bias K downward at larger radii if left uncorrected.
 
-- `"trans"`/`"translational"` (the default): a good default for most
-  cases; reweights each pair of points by how much the window overlaps
-  with itself when shifted by their separation vector.
-- `"iso"`/`"isotropic"`: another commonly-used correction; can behave
-  differently for irregularly-shaped windows and is more computationally
-  expensive.
-- `"none"`: no correction at all – fastest option, but biased whenever
-  edge effects aren’t negligible (e.g. large `r` relative to the
-  window’s size, or a small/irregular window).
+- `"trans"`/`"translational"` (default): reweights each pair of points
+  by how much the window overlaps with itself when shifted by their
+  separation vector.
+- `"iso"`/`"isotropic"`: Ripley’s isotropic correction, which reweights
+  each pair of points by the fraction of the circle centered at one
+  point (passing through the other) that lies inside the window.
+- `"none"`: no edge correction - the fastest option, but can be biased
+  when edge effects are significant.
 
 #### Subsetting Data
 
@@ -335,41 +310,22 @@ univ_kamp
 #> 11   100 60732.   31416.   42914. 17818.
 ```
 
-We can visualize KAMP using `ggplot2`. Plotted here is the original K
-from translational edge correctionm, the theoretical CSR, and the KAMP
-CSR. The KAMP CSR is the expected value of K under the null hypothesis
-of CSR, which is calculated using the analytical moments of the
-permutation distribution.
+We can visualize KAMP using `ggplot2`. Plotted here is the observed K
+(with translational edge correction), the theoretical CSR, and the KAMP
+CSR. The KAMP CSR is the expected value of K under the permutation null
+(marks randomly reassigned among the existing cell locations), which is
+calculated using the analytical moments of the permutation distribution.
 
 ``` r
 
 univ_kamp %>%
-  ggplot(aes(x = r)) +
-  geom_line(aes(y = theo_csr, color = "theo_csr", linetype = "theo_csr"), linewidth = 1) +
-  geom_line(aes(y = kamp_csr, color = "kamp_csr", linetype = "kamp_csr"), linewidth = 1) +
-  geom_line(aes(y = k, color = "k", linetype = "k"), linewidth = 1) +
-  geom_hline(yintercept = 0, linetype = "dashed", color = "gray") +
-  scale_color_manual(
-    values = c(
-      "theo_csr" = "black",
-      "kamp_csr" = "blue",
-      "k" = "red"
-    )
-  ) +
-  scale_linetype_manual(
-    values = c(
-      "theo_csr" = "solid",
-      "kamp_csr" = "solid",
-      "k" = "dotted"
-    )
-  ) +
-  labs(
-    title = "Univariate KAMP Expectation",
-    x = "r",
-    y = "Value",
-    color = "Series",
-    linetype = "Series"
-  ) +
+  pivot_longer(c(k, theo_csr, kamp_csr), names_to = "series") %>%
+  ggplot(aes(x = r, y = value, color = series, linetype = series)) +
+  geom_line(linewidth = 1) +
+  scale_color_manual(values = c(theo_csr = "black", kamp_csr = "blue", k = "red")) +
+  scale_linetype_manual(values = c(theo_csr = "solid", kamp_csr = "solid", k = "dotted")) +
+  labs(title = "Univariate KAMP Expectation", x = "r", y = "K(r)",
+       color = "Series", linetype = "Series") +
   theme_minimal()
 ```
 
@@ -378,39 +334,26 @@ univ_kamp %>%
 Looking at the plot, we can see that the KAMP CSR (blue line) is
 slightly higher than the theoretical CSR (black line) at larger
 distances. This result aligns with our expectations, as, if we view the
-plots of the first sample image, the first image is more inhomogenous -
-i.e. there are large holes/“patches” of empty space that could make the
-immune cells appear more clustered than expected under CSR.
+plots of the first sample image, the first image is more inhomogeneous -
+i.e. there are large holes that could make the immune cells appear more
+clustered than expected under CSR.
 
 Let’s plot the differences between k and the theo_csr and kamp_csr to
-get a better idea:
+get a better idea of what’s happening to Ripley’s K:
 
 ``` r
 
 univ_kamp %>%
-  ggplot(aes(x = r)) +
-  geom_line(aes(y = k - kamp_csr, color = "k - kamp_csr", linetype = "k - kamp_csr"), linewidth = 1) +
-  geom_line(aes(y = k - theo_csr, color = "k - theo_csr", linetype = "k - theo_csr"), linewidth = 1) +
-  geom_hline(yintercept = 0, linetype = "dashed", color = "gray") +
-  scale_color_manual(
-    values = c(
-      "k - theo_csr" = "red",
-      "k - kamp_csr" = "blue"
-    )
-  ) +
-  scale_linetype_manual(
-    values = c(
-      "k - theo_csr" = "solid",
-      "k - kamp_csr" = "solid"
-    )
-  ) +
-  labs(
-    title = "Univariate KAMP Expectation - differences",
-    x = "r",
-    y = "Value",
-    color = "Series",
-    linetype = "Series"
-  ) +
+  transmute(r,
+            `k - kamp_csr` = k - kamp_csr,
+            `k - theo_csr` = k - theo_csr) %>%
+  pivot_longer(-r, names_to = "series") %>%
+  ggplot(aes(x = r, y = value, color = series)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey60") +
+  geom_line(linewidth = 1) +
+  scale_color_manual(values = c("k - theo_csr" = "red", "k - kamp_csr" = "blue")) +
+  labs(title = "Observed K minus expected K", x = "r", y = "Difference",
+       color = "Series") +
   theme_minimal()
 ```
 
@@ -419,21 +362,21 @@ univ_kamp %>%
 As expected, the difference between k and the theoretical CSR values
 tended to be higher than the difference between k and the KAMP CSR
 values, indicating that the KAMP CSR seems to do a better job accounting
-for the inhomogenous tissue quality.
+for the inhomogeneous tissue quality.
 
 #### Variance
 
 To calculate the variance of the KAMP expectation, we still use the
 kamp() function, but we set `variance = TRUE`. This will compute the
-variance of the KAMP expectation at each distance `r`. The new output
-will include all the same columns as before, but with additional column
-`var` that contains the variance of the KAMP expectation at each
-distance, and a `p-val` column that contains the p-value for the
-variance test.
+variance of K under the permutation null at each distance `r`. The new
+output will include all the same columns as before, but with an
+additional column `var` that contains the variance of K under the
+permutation null at each distance, and a `pvalue` column that contains a
+one-sided p-value for K being larger than expected (clustering).
 
-**Note:** `variance = TRUE` is not compatible with `thin = TRUE`. If
-both are set to TRUE, a warning will be thrown and variance will still
-be calculated, but the results may be unreliable.
+**Note:** Using `variance = TRUE` with `thin = TRUE` is not recommended.
+If both are set to TRUE, a warning will be given and the variance will
+still be calculated, but the results should be interpreted cautiously.
 
 ``` r
 
@@ -465,13 +408,17 @@ We can visualize the variance of the KAMP expectation using `ggplot2`:
 
 ``` r
 
-#devtools::load_all()
-
 univ_kamp_var %>%
-  ggplot(aes(x = r, y = var)) +
-  geom_line() +
-  geom_hline(yintercept = 0, linetype = "dashed", color = "blue") +
-  labs(title = "Univariate KAMP Variance", x = "r", y = "Variance") +
+  mutate(lower = kamp_csr - 1.96 * sqrt(var),
+         upper = kamp_csr + 1.96 * sqrt(var)) %>%
+  ggplot(aes(x = r)) +
+  geom_ribbon(aes(ymin = lower, ymax = upper), fill = "blue", alpha = 0.15) +
+  geom_line(aes(y = theo_csr, color = "theo_csr"), linewidth = 1) +
+  geom_line(aes(y = kamp_csr, color = "kamp_csr"), linewidth = 1) +
+  geom_line(aes(y = k, color = "k"), linewidth = 1, linetype = "dotted") +
+  scale_color_manual(values = c(theo_csr = "black", kamp_csr = "blue", k = "red")) +
+  labs(title = "Observed K vs. KAMP expectation (±1.96 SD)",
+       x = "r", y = "K(r)", color = "Series") +
   theme_minimal()
 ```
 
@@ -481,9 +428,9 @@ univ_kamp_var %>%
 
 #### Subsetting Data
 
-For bivariate analysis, we can subset our `ovarian_df` dataframe to
-include two types of immune cells and background cells. In this example,
-we will use “helper t cells” and “cytotoxic t cells”.
+For bivariate analysis, we use the same first image and compare two cell
+types from the `phenotype` column: “helper t cell” and “cytotoxic t
+cell”. All other cells in the image are treated as background.
 
 ``` r
 
@@ -511,6 +458,32 @@ head(biv_data)
 #> 5 background     other
 #> 6 background     tumor
 ```
+
+Here’s the first image colored by the two cell types we’re comparing.
+All other cells are in grey.
+
+``` r
+
+biv_data %>%
+  mutate(cell_type = case_when(
+    phenotype == "helper t cell" ~ "helper t cell",
+    phenotype == "cytotoxic t cell" ~ "cytotoxic t cell",
+    TRUE ~ "other"
+  )) %>%
+  arrange(cell_type != "other") %>% # draw the two T cell types on top
+  ggplot(aes(x, y, color = cell_type)) +
+  geom_point(size = 1) +
+  scale_color_manual(values = c("helper t cell" = "#2166AC",
+                                "cytotoxic t cell" = "#B2182B",
+                                "other" = "grey85")) +
+  guides(color = guide_legend(override.aes = list(size = 3))) +
+  coord_equal() +
+  labs(title = "Image 1", color = NULL) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+![](kamp_files/figure-html/unnamed-chunk-13-1.png)
 
 #### Expectation
 
@@ -542,36 +515,17 @@ head(biv_kamp)
 ``` r
 
 biv_kamp %>%
-  ggplot(aes(x = r)) +
-  geom_line(aes(y = theo_csr, color = "theo_csr", linetype = "theo_csr"), linewidth = 1) +
-  geom_line(aes(y = kamp, color = "kamp", linetype = "kamp"), linewidth = 1) +
-  geom_line(aes(y = k, color = "k", linetype = "k"), linewidth = 1) +
-  geom_hline(yintercept = 0, linetype = "dashed", color = "gray") +
-  scale_color_manual(
-    values = c(
-      "theo_csr" = "black",
-      "kamp" = "blue",
-      "k" = "red"
-    )
-  ) +
-  scale_linetype_manual(
-    values = c(
-      "theo_csr" = "solid",
-      "kamp" = "dotted",
-      "k" = "dotted"
-    )
-  ) +
-  labs(
-    title = "Bivariate KAMP Expectation",
-    x = "r",
-    y = "Value",
-    color = "Series",
-    linetype = "Series"
-  ) +
+  pivot_longer(c(k, theo_csr, kamp_csr), names_to = "series") %>%
+  ggplot(aes(x = r, y = value, color = series, linetype = series)) +
+  geom_line(linewidth = 1) +
+  scale_color_manual(values = c(theo_csr = "black", kamp_csr = "blue", k = "red")) +
+  scale_linetype_manual(values = c(theo_csr = "solid", kamp_csr = "solid", k = "dotted")) +
+  labs(title = "Bivariate KAMP Expectation", x = "r", y = "K(r)",
+       color = "Series", linetype = "Series") +
   theme_minimal()
 ```
 
-![](kamp_files/figure-html/unnamed-chunk-14-1.png)
+![](kamp_files/figure-html/unnamed-chunk-15-1.png)
 
 #### Variance
 
@@ -600,14 +554,20 @@ head(biv_kamp_var)
 ``` r
 
 biv_kamp_var %>%
-  ggplot(aes(x = r, y = var)) +
-  geom_line() +
-  geom_hline(yintercept = 0, linetype = "dashed", color = "blue") +
-  labs(title = "Bivariate KAMP Variance", x = "r", y = "Variance") +
+  mutate(lower = kamp_csr - 1.96 * sqrt(var),
+         upper = kamp_csr + 1.96 * sqrt(var)) %>%
+  ggplot(aes(x = r)) +
+  geom_ribbon(aes(ymin = lower, ymax = upper), fill = "blue", alpha = 0.15) +
+  geom_line(aes(y = theo_csr, color = "theo_csr"), linewidth = 1) +
+  geom_line(aes(y = kamp_csr, color = "kamp_csr"), linewidth = 1) +
+  geom_line(aes(y = k, color = "k"), linewidth = 1, linetype = "dotted") +
+  scale_color_manual(values = c(theo_csr = "black", kamp_csr = "blue", k = "red")) +
+  labs(title = "Bivariate: observed K vs. KAMP expectation (±1.96 SD)",
+       x = "r", y = "K(r)", color = "Series") +
   theme_minimal()
 ```
 
-![](kamp_files/figure-html/unnamed-chunk-16-1.png)
+![](kamp_files/figure-html/unnamed-chunk-17-1.png)
 
 ## KAMP-lite (Thinning)
 
@@ -653,36 +613,17 @@ univ_kamp_lite
 ``` r
 
 univ_kamp_lite %>%
-  ggplot(aes(x = r)) +
-  geom_line(aes(y = theo_csr, color = "theo_csr", linetype = "theo_csr"), linewidth = 1) +
-  geom_line(aes(y = kamp, color = "kamp", linetype = "kamp"), linewidth = 1) +
-  geom_line(aes(y = k, color = "k", linetype = "k"), linewidth = 1) +
-  geom_hline(yintercept = 0, linetype = "dashed", color = "gray") +
-  scale_color_manual(
-    values = c(
-      "theo_csr" = "black",
-      "kamp" = "blue",
-      "k" = "red"
-    )
-  ) +
-  scale_linetype_manual(
-    values = c(
-      "theo_csr" = "solid",
-      "kamp" = "dotted",
-      "k" = "dotted"
-    )
-  ) +
-  labs(
-    title = "Univariate KAMP-lite Expectation",
-    x = "r",
-    y = "Value",
-    color = "Series",
-    linetype = "Series"
-  ) +
+  pivot_longer(c(k, theo_csr, kamp_csr), names_to = "series") %>%
+  ggplot(aes(x = r, y = value, color = series, linetype = series)) +
+  geom_line(linewidth = 1) +
+  scale_color_manual(values = c(theo_csr = "black", kamp_csr = "blue", k = "red")) +
+  scale_linetype_manual(values = c(theo_csr = "solid", kamp_csr = "solid", k = "dotted")) +
+  labs(title = "Univariate KAMP-lite Expectation", x = "r", y = "K(r)",
+       color = "Series", linetype = "Series") +
   theme_minimal()
 ```
 
-![](kamp_files/figure-html/unnamed-chunk-18-1.png)
+![](kamp_files/figure-html/unnamed-chunk-19-1.png)
 
 #### Variance
 
@@ -773,36 +714,17 @@ head(biv_kamp_lite)
 ``` r
 
 biv_kamp_lite %>%
-  ggplot(aes(x = r)) +
-  geom_line(aes(y = theo_csr, color = "theo_csr", linetype = "theo_csr"), linewidth = 1) +
-  geom_line(aes(y = kamp, color = "kamp", linetype = "kamp"), linewidth = 1) +
-  geom_line(aes(y = k, color = "k", linetype = "k"), linewidth = 1) +
-  geom_hline(yintercept = 0, linetype = "dashed", color = "gray") +
-  scale_color_manual(
-    values = c(
-      "theo_csr" = "black",
-      "kamp" = "blue",
-      "k" = "red"
-    )
-  ) +
-  scale_linetype_manual(
-    values = c(
-      "theo_csr" = "solid",
-      "kamp" = "dotted",
-      "k" = "dotted"
-    )
-  ) +
-  labs(
-    title = "Bivariate KAMP-lite Expectation",
-    x = "r",
-    y = "Value",
-    color = "Series",
-    linetype = "Series"
-  ) +
+  pivot_longer(c(k, theo_csr, kamp_csr), names_to = "series") %>%
+  ggplot(aes(x = r, y = value, color = series, linetype = series)) +
+  geom_line(linewidth = 1) +
+  scale_color_manual(values = c(theo_csr = "black", kamp_csr = "blue", k = "red")) +
+  scale_linetype_manual(values = c(theo_csr = "solid", kamp_csr = "solid", k = "dotted")) +
+  labs(title = "Bivariate KAMP-lite Expectation", x = "r", y = "K(r)",
+       color = "Series", linetype = "Series") +
   theme_minimal()
 ```
 
-![](kamp_files/figure-html/unnamed-chunk-22-1.png)
+![](kamp_files/figure-html/unnamed-chunk-23-1.png)
 
 #### Variance
 
@@ -835,64 +757,62 @@ head(biv_kamp_lite_var)
 ``` r
 
 biv_kamp_lite_var %>%
-  ggplot(aes(x = r, y = var)) +
-  geom_line() +
-  geom_hline(yintercept = 0, linetype = "dashed", color = "blue") +
-  labs(title = "Bivariate KAMP lite Variance", x = "r", y = "Variance") +
+  mutate(lower = kamp_csr - 1.96 * sqrt(var),
+         upper = kamp_csr + 1.96 * sqrt(var)) %>%
+  ggplot(aes(x = r)) +
+  geom_ribbon(aes(ymin = lower, ymax = upper), fill = "blue", alpha = 0.15) +
+  geom_line(aes(y = theo_csr, color = "theo_csr"), linewidth = 1) +
+  geom_line(aes(y = kamp_csr, color = "kamp_csr"), linewidth = 1) +
+  geom_line(aes(y = k, color = "k"), linewidth = 1, linetype = "dotted") +
+  scale_color_manual(values = c(theo_csr = "black", kamp_csr = "blue", k = "red")) +
+  labs(title = "Bivariate KAMP-lite: observed K vs. KAMP expectation (±1.96 SD)",
+       x = "r", y = "K(r)", color = "Series") +
   theme_minimal()
 ```
 
-![](kamp_files/figure-html/unnamed-chunk-24-1.png)
+![](kamp_files/figure-html/unnamed-chunk-25-1.png)
 
 ## Troubleshooting
 
-A few messages/errors you may encounter, and what they mean:
+Some messages and errors you might run into:
 
-- **“We expect the dataframe to be a single point process…”** – this is
-  an informational message (not an error), printed every time
-  [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md)/[`check_inputs()`](https://dliao1.github.io/KAMP/reference/check_inputs.md)
-  runs. If your dataframe actually contains multiple images/samples,
-  subset it to one `sample_id` (as we do throughout this vignette)
-  before calling
-  [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md), and loop
-  over samples yourself.
+- “We expect the dataframe to be a single point process…”: this prints
+  every time [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md)
+  runs and isn’t an error. It’s a reminder that if your dataframe has
+  multiple images, you should subset to one `sample_id` at a time (like
+  we do in this vignette) and loop over them.
 
-- **`mark1 is not a mark in the point pattern object`** – the value you
-  passed to `mark1` (or `mark2`) doesn’t match any level of the marks
-  column exactly, including case and whitespace. Check
-  `unique(your_df[[mark_var]])` to see the exact values available.
+- `mark1 is not a mark in the point pattern object`: the value you gave
+  `mark1` (or `mark2`) doesn’t exactly match any value in the marks
+  column. Check `unique(your_df[[mark_var]])` to see what’s there.
 
-- **`mark_var must be supplied and cannot be NULL or empty`** – you
-  passed a plain data.frame as `df` but didn’t specify `mark_var`. This
-  is only required when `df` isn’t already a `ppp` object.
+- `mark_var must be supplied and cannot be NULL or empty`: you passed in
+  a dataframe but didn’t set `mark_var` (or left it empty).
 
-- **`The mark_var column must have at least two unique values`** –
+- `The mark_var column must have at least two unique values`:
   [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md) needs at
-  least two distinct mark values (e.g. your mark of interest plus
-  “everything else”) to compare against.
+  least two different marks (e.g. immune and background) to compare.
 
-- **“Variance calculation with KAMP-lite is not recommended”** –
-  thinning (`thin = TRUE`) randomly drops points, which adds noise on
-  top of the variance KAMP already estimates; results with both
-  `thin = TRUE` and `variance = TRUE` are usable but should be
-  interpreted cautiously.
+- “Variance calculation with KAMP-lite is not recommended”: thinning
+  randomly drops points, which adds extra noise on top of what the KAMP
+  variance accounts for, so take results with both `thin = TRUE` and
+  `variance = TRUE` with a grain of salt.
 
 ## Next Steps
 
-- See the [README](https://dliao1.github.io/KAMP/) for a condensed
-  summary of
+- The [README](https://dliao1.github.io/KAMP/) has a shorter summary of
   [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md)’s
-  arguments and output columns.
-- [`?kamp`](https://dliao1.github.io/KAMP/reference/kamp.md),
+  arguments and output.
+- See [`?kamp`](https://dliao1.github.io/KAMP/reference/kamp.md) for all
+  the arguments, and
   [`?kamp_expectation`](https://dliao1.github.io/KAMP/reference/kamp_expectation.md),
   [`?kamp_variance`](https://dliao1.github.io/KAMP/reference/kamp_variance.md),
   [`?kamp_expectation_biv`](https://dliao1.github.io/KAMP/reference/kamp_expectation_biv.md),
   and
   [`?kamp_variance_biv`](https://dliao1.github.io/KAMP/reference/kamp_variance_biv.md)
-  document every argument in detail, including the lower-level functions
-  that [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md)
-  dispatches to.
-- Questions or issues? Please open one on
+  for the lower-level functions that
+  [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md) calls.
+- If you run into problems, feel free to open an issue on
   [GitHub](https://github.com/dliao1/KAMP/issues).
 
 ``` r
@@ -923,12 +843,12 @@ sessionInfo()
 #>  [4] spatstat.data_3.1-9   lubridate_1.9.5       forcats_1.0.1        
 #>  [7] stringr_1.6.0         dplyr_1.2.1           purrr_1.2.2          
 #> [10] readr_2.2.0           tidyr_1.3.2           tibble_3.3.1         
-#> [13] ggplot2_4.0.3         tidyverse_2.0.0       KAMP_0.0.0.9000      
+#> [13] ggplot2_4.0.4         tidyverse_2.0.0       KAMP_0.0.0.9000      
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6           xfun_0.62              bslib_0.12.0          
 #>  [4] spatstat.sparse_3.2-0  lattice_0.23-1         tzdb_0.5.0            
-#>  [7] vctrs_0.7.3            tools_4.6.2            spatstat.utils_3.2-5  
+#>  [7] vctrs_0.7.3            tools_4.6.2            spatstat.utils_3.2-6  
 #> [10] generics_0.1.4         goftest_1.2-3          pkgconfig_2.0.3       
 #> [13] Matrix_1.7-6           RColorBrewer_1.1-3     S7_0.2.2              
 #> [16] desc_1.4.3             lifecycle_1.0.5        compiler_4.6.2        
@@ -941,9 +861,9 @@ sessionInfo()
 #> [37] fastmap_1.2.0          grid_4.6.2             cli_3.6.6             
 #> [40] magrittr_2.0.5         withr_3.0.3            tensor_1.5.1          
 #> [43] scales_1.4.0           timechange_0.4.0       rmarkdown_2.32        
-#> [46] otel_0.2.0             scSpatialSIM_0.1.4     ragg_1.5.2            
+#> [46] otel_0.3.0             scSpatialSIM_0.1.4     ragg_1.5.2            
 #> [49] hms_1.1.4              evaluate_1.0.5         knitr_1.52            
 #> [52] rlang_1.3.0            Rcpp_1.1.2             glue_1.8.1            
-#> [55] jsonlite_2.0.0         R6_2.6.1               systemfonts_1.3.2     
+#> [55] jsonlite_2.0.0         R6_2.6.1               systemfonts_1.3.3     
 #> [58] fs_2.1.0
 ```
