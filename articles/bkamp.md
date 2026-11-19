@@ -5,8 +5,8 @@
 B-KAMP (blocked KAMP) is a faster way to get a p-value for clustering or
 colocalization. Computing the KAMP variance on a whole image gets slow
 once images get large, so B-KAMP splits the image into smaller
-rectangular blocks, computes a standardized KAMP statistic in each
-block, and then combines them into one z-statistic and p-value.
+rectangular blocks, computes a KAMP statistic in each block, and then
+combines them into one z-statistic and p-value.
 
 If you haven’t already, we’d suggest reading the KAMP vignette first
 ([`vignette("kamp", package = "KAMP")`](https://dliao1.github.io/KAMP/articles/kamp.md))
@@ -44,13 +44,8 @@ side. If you only want one radius, `0.1` or `0.15` are reasonable
 choices.
 
 `0` will always give `NA`, and very small radii like `0.025` can also
-give `NA` if some blocks are thin (a block with no pairs of cells that
-close together has no variance).
-
-If you want to compare against KAMP, remember that KAMP’s `rvals` are
-absolute distances, so you’d multiply the B-KAMP values by the full
-window’s shorter side. For example, in a 10 × 10 window, B-KAMP’s 0.1
-lines up with KAMP’s 1.
+give `NA` if some blocks are very thin (a block with no pairs of cells
+that close together has no variance).
 
 ## Setup
 
@@ -119,9 +114,9 @@ p-value, `pnorm(-z)`.
 
 [`bkamp_block()`](https://dliao1.github.io/KAMP/reference/bkamp_block.md)
 returns the blocks that B-KAMP uses as a list of `ppp` objects, which is
-handy if you want to see how the image got split up. Here we draw the
-block outlines on top of the image (immune cells in red, background in
-grey).
+handy if you want to see how the image actually decomposes into blocks.
+Here we draw the block outlines on top of the image (immune cells in
+red, background in grey).
 
 ``` r
 
@@ -218,13 +213,13 @@ univ_bkamp %>%
 
 ![](bkamp_files/figure-html/unnamed-chunk-8-1.png)
 
-The dashed line is the one-sided 0.05 cutoff (z = 1.64). Every z is well
-above it, so there’s strong evidence that immune cells are clustered in
-this image.
+The dashed line is the one-sided 0.05 cutoff (z = 1.64). We can see that
+every z is above it, so there’s strong evidence that immune cells are
+clustered in this image.
 
 ## Bivariate
 
-For bivariate B-KAMP we set `univariate = FALSE` and give both marks.
+For bivariate B-KAMP we set `univariate = FALSE` and supply both marks.
 Like in the GAMP vignette, we’ll look at cytotoxic and helper T cells.
 These are in the `phenotype` column rather than `immune`, so we need a
 new `ppp` with `marks = phenotype` (the equivalent of
@@ -277,24 +272,26 @@ None of the p-values are small, so there isn’t much evidence that
 cytotoxic and helper T cells colocalize in this image. This lines up
 with the GAMP results.
 
-## Tuning the blocks
+## Tuning
 
-The defaults usually work fine, but if you want to change how the blocks
-are formed,
+If you want to change how the blocks are formed,
 [`bkamp()`](https://dliao1.github.io/KAMP/reference/bkamp.md) and
 [`bkamp_block()`](https://dliao1.github.io/KAMP/reference/bkamp_block.md)
 take a few extra arguments:
 
 - `n_min`: minimum number of cells of each type per block: target and
   background for univariate, or `mark1`, `mark2`, and background for
-  bivariate. By default, the minimum for each target type is the square
-  root of its count in the full image, and the minimum for background is
-  the smallest of those square roots.
+  bivariate. The default is the square root of each type’s count in the
+  full image.
 - `split_max`: maximum number of points per cell in the starting grid.
-  Defaults to `sqrt(n)`.
+  The default is the square root of the total number of points in the
+  image.
 - `rho1`, `rho2`: how long and thin a block is allowed to be (longer
-  side / shorter side) in the first and second search phases.
-- `max_grid_dim`: maximum number of grid cells per side.
+  side / shorter side) in the first and second search phases. The
+  default for `rho1` is the window’s aspect ratio, and the default for
+  `rho2` is `Inf`.
+- `max_grid_dim`: maximum number of grid cells per side. The default is
+  100.
 
 For example, asking for at least 50 immune and 50 background cells per
 block gives fewer, bigger blocks:
@@ -305,7 +302,31 @@ big_blocks <- bkamp_block(pp, univariate = TRUE, mark1 = "immune",
                           n_min = c(50, 50))
 length(big_blocks)
 #> [1] 5
+
+big_block_df <- map_dfr(big_blocks, function(b) {
+  tibble(xmin = b$window$xrange[1], xmax = b$window$xrange[2],
+         ymin = b$window$yrange[1], ymax = b$window$yrange[2])
+})
 ```
+
+``` r
+
+one_sample %>%
+  arrange(immune == "immune") %>%
+  ggplot() +
+  geom_point(aes(x, y, color = immune), size = 1) +
+  geom_rect(data = big_block_df,
+            aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax),
+            fill = NA, color = "black", linewidth = 0.6) +
+  scale_color_manual(values = c(immune = "#B2182B", background = "grey85")) +
+  guides(color = guide_legend(override.aes = list(size = 3))) +
+  coord_equal() +
+  labs(title = "Image 1 with n_min = c(50, 50)", x = "x", y = "y", color = NULL) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+![](bkamp_files/figure-html/unnamed-chunk-12-1.png)
 
 ## Troubleshooting
 
@@ -317,14 +338,15 @@ KAMP vignette). A few errors are specific to B-KAMP:
   build your `ppp` with a rectangular
   [`owin()`](https://rdrr.io/pkg/spatstat.geom/man/owin.html), e.g. from
   the range of x and y.
-- `No blocks satisfy the count and shape constraints`: there aren’t
-  enough target cells to make even one block. Try a smaller `n_min`, or
-  just use [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md).
+- `No blocks satisfy the count and shape constraints`: try a smaller
+  `n_min` or a larger `rho1`/`rho2`, or just use
+  [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md).
+- `No grid up to ... satisfies split_max`: increase `max_grid_dim` or
+  `split_max`.
 - `n_min exceeds the corresponding full-pattern counts`: `n_min` is
   bigger than the number of cells of that type in the whole image.
 - `... points remain in residual cells and are excluded from B-KAMP`: a
-  few points didn’t end up in any block. This is only a warning and
-  usually isn’t a problem.
+  few points didn’t end up in any block.
 - `z` is `NA`: this happens at radius 0 and sometimes at very small
   radii (see Choosing `rvals` above).
 

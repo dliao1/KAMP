@@ -56,6 +56,13 @@
 </h1></div>
 <p><code>KAMP</code> is an R package for efficiently estimating Ripley’s K under complete spatial randomness using a robust statistical approach called <strong>KAMP</strong> (K adjusted by Analytical Moments of the Permutation distribution).</p>
 <p>Rather than repeatedly permuting marks across a point pattern and simulating a null distribution - the traditional way to get a permutation-based null for K - KAMP computes that permutation distribution’s mean and variance analytically in a closed form. This gives the same permutation-adapted baseline (one that accounts for spatial inhomogeneity, unlike the standard theoretical CSR baseline) without the computational cost of actually running permutations, making it more suitable for large-scale spatial analyses such as those encountered in spatial proteomics multiplex imaging datasets.</p>
+<p>The package also includes two related methods:</p>
+<ul>
+<li>
+<strong>GAMP</strong>: the same idea applied to the nearest-neighbor G function, giving the exact permutation mean and variance of G.</li>
+<li>
+<strong>B-KAMP</strong> (blocked KAMP): a faster test for very large images that splits the image into rectangular blocks, computes a standardized KAMP statistic in each block, and combines them into one z-statistic and p-value (<a href="https://arxiv.org/abs/2606.12021" class="external-link">paper</a>).</li>
+</ul>
 </div>
 <div class="section level1">
 <h1 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
@@ -70,6 +77,8 @@
 <li><a href="#univariate">Univariate</a></li>
 <li><a href="#bivariate">Bivariate</a></li>
 <li><a href="#understanding-the-output">Understanding the output</a></li>
+<li><a href="#gamp">GAMP</a></li>
+<li><a href="#b-kamp">B-KAMP</a></li>
 <li><a href="#documentation">Documentation</a></li>
 <li><a href="#getting-help">Getting help</a></li>
 <li><a href="#citation">Citation</a></li>
@@ -91,7 +100,7 @@
 <h2 id="input-data">Input data<a class="anchor" aria-label="anchor" href="#input-data"></a>
 </h2>
 <p><code><a href="reference/kamp.html">kamp()</a></code> takes either a <code>ppp</code> point pattern object from <code>spatstat</code>, or a plain data.frame with <code>x</code>/<code>y</code> coordinate columns and a column of marks (cell types) – pass the marks column’s name via <code>mark_var</code>. Either way, it should describe a single point process (e.g. one tissue image); if you have multiple, loop over them and call <code><a href="reference/kamp.html">kamp()</a></code> separately for each.</p>
-<p>The examples below use <code>ovarian_df</code>, a subset of 5 ovarian cancer images from the <code>VectraPolarisData</code> package that ships with <code>KAMP</code> (see <code><a href="reference/ovarian_df.html">?ovarian_df</a></code>). Coordinates are in microns, and each cell has an <code>immune</code> mark (immune/background) and a <code>phenotype</code> mark (cell type).</p>
+<p>The examples below use <code>ovarian_df</code>, a subset of 9 ovarian cancer images from the <code>VectraPolarisData</code> package that ships with <code>KAMP</code> (see <code><a href="reference/ovarian_df.html">?ovarian_df</a></code>). Coordinates are in microns, and each cell has an <code>immune</code> mark (immune/background) and a <code>phenotype</code> mark (cell type).</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dliao1.github.io/KAMP/">KAMP</a></span><span class="op">)</span></span>
 <span></span>
@@ -175,6 +184,33 @@
 </tbody>
 </table>
 <p>See <code><a href="reference/kamp.html">?kamp</a></code> for the full set of arguments, including <code>correction</code> (edge correction method) and <code>thin</code>/<code>p_thin</code> (KAMP-lite, for large datasets). The lower-level functions <code><a href="reference/kamp_expectation.html">kamp_expectation()</a></code>, <code><a href="reference/kamp_variance.html">kamp_variance()</a></code>, <code><a href="reference/kamp_expectation_biv.html">kamp_expectation_biv()</a></code>, and <code><a href="reference/kamp_variance_biv.html">kamp_variance_biv()</a></code> that <code><a href="reference/kamp.html">kamp()</a></code> dispatches to are also exported, if you’d rather skip <code><a href="reference/kamp.html">kamp()</a></code>’s input handling and call them directly.</p>
+</div>
+<div class="section level2">
+<h2 id="gamp">GAMP<a class="anchor" aria-label="anchor" href="#gamp"></a>
+</h2>
+<p><code><a href="reference/gamp.html">gamp()</a></code> works like <code><a href="reference/kamp.html">kamp()</a></code> but for the nearest-neighbor G function: G(r) is the fraction of <code>mark1</code> points whose nearest neighbor (another <code>mark1</code> point, or a <code>mark2</code> point if bivariate) is within distance <code>r</code>. GAMP currently only supports <code>correction = "none"</code>.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># GAMP expectation</span></span>
+<span><span class="va">gamp_univ</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gamp.html">gamp</a></span><span class="op">(</span>df <span class="op">=</span> <span class="va">img</span>, rvals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">60</span>, by <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>,</span>
+<span>                  mark_var <span class="op">=</span> <span class="st">"immune"</span>, mark1 <span class="op">=</span> <span class="st">"immune"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># GAMP expectation and variance, bivariate</span></span>
+<span><span class="va">gamp_biv</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/gamp.html">gamp</a></span><span class="op">(</span>df <span class="op">=</span> <span class="va">img</span>, rvals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">60</span>, by <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>, univariate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>                 mark_var <span class="op">=</span> <span class="st">"phenotype"</span>, mark1 <span class="op">=</span> <span class="st">"cytotoxic t cell"</span>, mark2 <span class="op">=</span> <span class="st">"helper t cell"</span>,</span>
+<span>                 variance <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>The output has the same layout as <code><a href="reference/kamp.html">kamp()</a></code>, with <code>g</code>, <code>gamp_csr</code>, and <code>gamp</code> in place of <code>k</code>, <code>kamp_csr</code>, and <code>kamp</code>. See <code><a href="articles/gamp.html">vignette("gamp", package = "KAMP")</a></code> for more.</p>
+</div>
+<div class="section level2">
+<h2 id="b-kamp">B-KAMP<a class="anchor" aria-label="anchor" href="#b-kamp"></a>
+</h2>
+<p><code><a href="reference/bkamp.html">bkamp()</a></code> gives a z-statistic and p-value for clustering without computing the KAMP variance on the whole image, which makes it much faster on large images. It takes a marked <code>ppp</code> object with a rectangular window. Its <code>rvals</code> are relative: each value is a fraction of each block’s shorter side (e.g. <code>0.1</code> = 10%).</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://spatstat.org/" class="external-link">spatstat.geom</a></span><span class="op">)</span></span>
+<span><span class="va">pp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/spatstat.geom/man/ppp.html" class="external-link">ppp</a></span><span class="op">(</span><span class="va">img</span><span class="op">$</span><span class="va">x</span>, <span class="va">img</span><span class="op">$</span><span class="va">y</span>, window <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/spatstat.geom/man/owin.html" class="external-link">owin</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">img</span><span class="op">$</span><span class="va">x</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">img</span><span class="op">$</span><span class="va">y</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>          marks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">img</span><span class="op">$</span><span class="va">immune</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">bkamp_univ</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/bkamp.html">bkamp</a></span><span class="op">(</span><span class="va">pp</span>, rvals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.05</span>, <span class="fl">0.1</span>, <span class="fl">0.15</span>, <span class="fl">0.2</span>, <span class="fl">0.25</span><span class="op">)</span>, mark1 <span class="op">=</span> <span class="st">"immune"</span><span class="op">)</span></span></code></pre></div>
+<p>The output has one row per radius with <code>r</code>, <code>z</code> (the combined z-statistic across blocks), and <code>pvalue</code>. <code><a href="reference/bkamp_block.html">bkamp_block()</a></code> returns the blocks themselves. See <code><a href="articles/bkamp.html">vignette("bkamp", package = "KAMP")</a></code> for more.</p>
 </div>
 </div>
 <div class="section level1">

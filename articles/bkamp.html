@@ -70,8 +70,8 @@
 <p>B-KAMP (blocked KAMP) is a faster way to get a p-value for clustering
 or colocalization. Computing the KAMP variance on a whole image gets
 slow once images get large, so B-KAMP splits the image into smaller
-rectangular blocks, computes a standardized KAMP statistic in each
-block, and then combines them into one z-statistic and p-value.</p>
+rectangular blocks, computes a KAMP statistic in each block, and then
+combines them into one z-statistic and p-value.</p>
 <p>If you haven’t already, we’d suggest reading the KAMP vignette first
 (<code><a href="../articles/kamp.html">vignette("kamp", package = "KAMP")</a></code>) since it covers most
 of the background. The details of the method are in the <a href="https://arxiv.org/abs/2606.12021" class="external-link">B-KAMP paper</a>; here we just
@@ -107,12 +107,8 @@ window’s shorter side. If you only want one radius, <code>0.1</code> or
 <code>0.15</code> are reasonable choices.</p>
 <p><code>0</code> will always give <code>NA</code>, and very small radii
 like <code>0.025</code> can also give <code>NA</code> if some blocks are
-thin (a block with no pairs of cells that close together has no
+very thin (a block with no pairs of cells that close together has no
 variance).</p>
-<p>If you want to compare against KAMP, remember that KAMP’s
-<code>rvals</code> are absolute distances, so you’d multiply the B-KAMP
-values by the full window’s shorter side. For example, in a 10 × 10
-window, B-KAMP’s 0.1 lines up with KAMP’s 1.</p>
 </div>
 </div>
 <div class="section level2">
@@ -181,8 +177,9 @@ more clustering than expected under the permutation null), and
 </h3>
 <p><code><a href="../reference/bkamp_block.html">bkamp_block()</a></code> returns the blocks that B-KAMP uses as a
 list of <code>ppp</code> objects, which is handy if you want to see how
-the image got split up. Here we draw the block outlines on top of the
-image (immune cells in red, background in grey).</p>
+the image actually decomposes into blocks. Here we draw the block
+outlines on top of the image (immune cells in red, background in
+grey).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">blocks</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bkamp_block.html">bkamp_block</a></span><span class="op">(</span><span class="va">pp</span>, univariate <span class="op">=</span> <span class="cn">TRUE</span>, mark1 <span class="op">=</span> <span class="st">"immune"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">blocks</span><span class="op">)</span></span>
@@ -262,18 +259,18 @@ image (immune cells in red, background in grey).</p>
 <span>       x <span class="op">=</span> <span class="st">"relative radius r"</span>, y <span class="op">=</span> <span class="st">"combined z"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p><img src="bkamp_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="100%"></p>
-<p>The dashed line is the one-sided 0.05 cutoff (z = 1.64). Every z is
-well above it, so there’s strong evidence that immune cells are
-clustered in this image.</p>
+<p>The dashed line is the one-sided 0.05 cutoff (z = 1.64). We can see
+that every z is above it, so there’s strong evidence that immune cells
+are clustered in this image.</p>
 </div>
 </div>
 <div class="section level2">
 <h2 id="bivariate">Bivariate<a class="anchor" aria-label="anchor" href="#bivariate"></a>
 </h2>
-<p>For bivariate B-KAMP we set <code>univariate = FALSE</code> and give
-both marks. Like in the GAMP vignette, we’ll look at cytotoxic and
-helper T cells. These are in the <code>phenotype</code> column rather
-than <code>immune</code>, so we need a new <code>ppp</code> with
+<p>For bivariate B-KAMP we set <code>univariate = FALSE</code> and
+supply both marks. Like in the GAMP vignette, we’ll look at cytotoxic
+and helper T cells. These are in the <code>phenotype</code> column
+rather than <code>immune</code>, so we need a new <code>ppp</code> with
 <code>marks = phenotype</code> (the equivalent of
 <code>mark_var = "phenotype"</code> in <code><a href="../reference/kamp.html">kamp()</a></code>).</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
@@ -316,29 +313,28 @@ cytotoxic and helper T cells colocalize in this image. This lines up
 with the GAMP results.</p>
 </div>
 <div class="section level2">
-<h2 id="tuning-the-blocks">Tuning the blocks<a class="anchor" aria-label="anchor" href="#tuning-the-blocks"></a>
+<h2 id="tuning">Tuning<a class="anchor" aria-label="anchor" href="#tuning"></a>
 </h2>
-<p>The defaults usually work fine, but if you want to change how the
-blocks are formed, <code><a href="../reference/bkamp.html">bkamp()</a></code> and <code><a href="../reference/bkamp_block.html">bkamp_block()</a></code>
-take a few extra arguments:</p>
+<p>If you want to change how the blocks are formed, <code><a href="../reference/bkamp.html">bkamp()</a></code>
+and <code><a href="../reference/bkamp_block.html">bkamp_block()</a></code> take a few extra arguments:</p>
 <ul>
 <li>
 <code>n_min</code>: minimum number of cells of each type per block:
 target and background for univariate, or <code>mark1</code>,
-<code>mark2</code>, and background for bivariate. By default, the
-minimum for each target type is the square root of its count in the full
-image, and the minimum for background is the smallest of those square
-roots.</li>
+<code>mark2</code>, and background for bivariate. The default is the
+square root of each type’s count in the full image.</li>
 <li>
 <code>split_max</code>: maximum number of points per cell in the
-starting grid. Defaults to <code>sqrt(n)</code>.</li>
+starting grid. The default is the square root of the total number of
+points in the image.</li>
 <li>
 <code>rho1</code>, <code>rho2</code>: how long and thin a block is
 allowed to be (longer side / shorter side) in the first and second
-search phases.</li>
+search phases. The default for <code>rho1</code> is the window’s aspect
+ratio, and the default for <code>rho2</code> is <code>Inf</code>.</li>
 <li>
-<code>max_grid_dim</code>: maximum number of grid cells per
-side.</li>
+<code>max_grid_dim</code>: maximum number of grid cells per side.
+The default is 100.</li>
 </ul>
 <p>For example, asking for at least 50 immune and 50 background cells
 per block gives fewer, bigger blocks:</p>
@@ -346,7 +342,27 @@ per block gives fewer, bigger blocks:</p>
 <code class="sourceCode R"><span><span class="va">big_blocks</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bkamp_block.html">bkamp_block</a></span><span class="op">(</span><span class="va">pp</span>, univariate <span class="op">=</span> <span class="cn">TRUE</span>, mark1 <span class="op">=</span> <span class="st">"immune"</span>,</span>
 <span>                          n_min <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">50</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">big_blocks</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 5</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 5</span></span>
+<span></span>
+<span><span class="va">big_block_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://purrr.tidyverse.org/reference/map_dfr.html" class="external-link">map_dfr</a></span><span class="op">(</span><span class="va">big_blocks</span>, <span class="kw">function</span><span class="op">(</span><span class="va">b</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>xmin <span class="op">=</span> <span class="va">b</span><span class="op">$</span><span class="va">window</span><span class="op">$</span><span class="va">xrange</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, xmax <span class="op">=</span> <span class="va">b</span><span class="op">$</span><span class="va">window</span><span class="op">$</span><span class="va">xrange</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,</span>
+<span>         ymin <span class="op">=</span> <span class="va">b</span><span class="op">$</span><span class="va">window</span><span class="op">$</span><span class="va">yrange</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, ymax <span class="op">=</span> <span class="va">b</span><span class="op">$</span><span class="va">window</span><span class="op">$</span><span class="va">yrange</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">one_sample</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">immune</span> <span class="op">==</span> <span class="st">"immune"</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, color <span class="op">=</span> <span class="va">immune</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_tile.html" class="external-link">geom_rect</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">big_block_df</span>,</span>
+<span>            <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>xmin <span class="op">=</span> <span class="va">xmin</span>, xmax <span class="op">=</span> <span class="va">xmax</span>, ymin <span class="op">=</span> <span class="va">ymin</span>, ymax <span class="op">=</span> <span class="va">ymax</span><span class="op">)</span>,</span>
+<span>            fill <span class="op">=</span> <span class="cn">NA</span>, color <span class="op">=</span> <span class="st">"black"</span>, linewidth <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_color_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>immune <span class="op">=</span> <span class="st">"#B2182B"</span>, background <span class="op">=</span> <span class="st">"grey85"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guides.html" class="external-link">guides</a></span><span class="op">(</span>color <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guide_legend.html" class="external-link">guide_legend</a></span><span class="op">(</span>override.aes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_equal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Image 1 with n_min = c(50, 50)"</span>, x <span class="op">=</span> <span class="st">"x"</span>, y <span class="op">=</span> <span class="st">"y"</span>, color <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_minimal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="bkamp_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level2">
 <h2 id="troubleshooting">Troubleshooting<a class="anchor" aria-label="anchor" href="#troubleshooting"></a>
@@ -359,17 +375,20 @@ KAMP vignette). A few errors are specific to B-KAMP:</p>
 build your <code>ppp</code> with a rectangular <code><a href="https://rdrr.io/pkg/spatstat.geom/man/owin.html" class="external-link">owin()</a></code>,
 e.g. from the range of x and y.</li>
 <li>
-<code>No blocks satisfy the count and shape constraints</code>:
-there aren’t enough target cells to make even one block. Try a smaller
-<code>n_min</code>, or just use <code><a href="../reference/kamp.html">kamp()</a></code>.</li>
+<code>No blocks satisfy the count and shape constraints</code>: try
+a smaller <code>n_min</code> or a larger
+<code>rho1</code>/<code>rho2</code>, or just use
+<code><a href="../reference/kamp.html">kamp()</a></code>.</li>
+<li>
+<code>No grid up to ... satisfies split_max</code>: increase
+<code>max_grid_dim</code> or <code>split_max</code>.</li>
 <li>
 <code>n_min exceeds the corresponding full-pattern counts</code>:
 <code>n_min</code> is bigger than the number of cells of that type in
 the whole image.</li>
 <li>
 <code>... points remain in residual cells and are excluded from B-KAMP</code>:
-a few points didn’t end up in any block. This is only a warning and
-usually isn’t a problem.</li>
+a few points didn’t end up in any block.</li>
 <li>
 <code>z</code> is <code>NA</code>: this happens at radius 0 and
 sometimes at very small radii (see Choosing <code>rvals</code>
@@ -382,7 +401,7 @@ above).</li>
 <p>See <code><a href="../reference/bkamp.html">?bkamp</a></code> and <code><a href="../reference/bkamp_block.html">?bkamp_block</a></code> for the full
 list of arguments. If you run into problems, feel free to open an issue
 on <a href="https://github.com/dliao1/KAMP/issues" class="external-link">GitHub</a>.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; R version 4.6.2 (2026-10-29)</span></span>
 <span><span class="co">#&gt; Platform: x86_64-pc-linux-gnu</span></span>
@@ -432,9 +451,6 @@ on <a href="https://github.com/dliao1/KAMP/issues" class="external-link">GitHub<
 <span><span class="co">#&gt; [52] rlang_1.3.0            Rcpp_1.1.2             spatstat.random_3.5-2 </span></span>
 <span><span class="co">#&gt; [55] glue_1.8.1             jsonlite_2.0.0         R6_2.6.1              </span></span>
 <span><span class="co">#&gt; [58] systemfonts_1.3.3      fs_2.1.0</span></span></code></pre></div>
-<!-- NOTE TO SELF: bkamp_Rcpp() gives the same results as bkamp() (checked on 5 images,
-univ + biv, max |diff z| ~ 6e-11) and is faster at the per-radius step (~2.5-20x).
-Can swap bkamp() -> bkamp_Rcpp() throughout this vignette (and fix the argument indentation). -->
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

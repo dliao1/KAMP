@@ -15,6 +15,15 @@ without the computational cost of actually running permutations, making
 it more suitable for large-scale spatial analyses such as those
 encountered in spatial proteomics multiplex imaging datasets.
 
+The package also includes two related methods:
+
+- **GAMP**: the same idea applied to the nearest-neighbor G function,
+  giving the exact permutation mean and variance of G.
+- **B-KAMP** (blocked KAMP): a faster test for very large images that
+  splits the image into rectangular blocks, computes a standardized KAMP
+  statistic in each block, and combines them into one z-statistic and
+  p-value ([paper](https://arxiv.org/abs/2606.12021)).
+
 # Overview
 
 This package provides functions to compute both **univariate** and
@@ -30,6 +39,8 @@ and no edge correction (`none`).
 - [Univariate](#univariate)
 - [Bivariate](#bivariate)
 - [Understanding the output](#understanding-the-output)
+- [GAMP](#gamp)
+- [B-KAMP](#b-kamp)
 - [Documentation](#documentation)
 - [Getting help](#getting-help)
 - [Citation](#citation)
@@ -61,7 +72,7 @@ over them and call
 [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md) separately
 for each.
 
-The examples below use `ovarian_df`, a subset of 5 ovarian cancer images
+The examples below use `ovarian_df`, a subset of 9 ovarian cancer images
 from the `VectraPolarisData` package that ships with `KAMP` (see
 [`?ovarian_df`](https://dliao1.github.io/KAMP/reference/ovarian_df.md)).
 Coordinates are in microns, and each cell has an `immune` mark
@@ -140,6 +151,58 @@ that [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md)
 dispatches to are also exported, if you’d rather skip
 [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md)’s input
 handling and call them directly.
+
+## GAMP
+
+[`gamp()`](https://dliao1.github.io/KAMP/reference/gamp.md) works like
+[`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md) but for the
+nearest-neighbor G function: G(r) is the fraction of `mark1` points
+whose nearest neighbor (another `mark1` point, or a `mark2` point if
+bivariate) is within distance `r`. GAMP currently only supports
+`correction = "none"`.
+
+``` r
+
+# GAMP expectation
+gamp_univ <- gamp(df = img, rvals = seq(0, 60, by = 5),
+                  mark_var = "immune", mark1 = "immune")
+
+# GAMP expectation and variance, bivariate
+gamp_biv <- gamp(df = img, rvals = seq(0, 60, by = 5), univariate = FALSE,
+                 mark_var = "phenotype", mark1 = "cytotoxic t cell", mark2 = "helper t cell",
+                 variance = TRUE)
+```
+
+The output has the same layout as
+[`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md), with `g`,
+`gamp_csr`, and `gamp` in place of `k`, `kamp_csr`, and `kamp`. See
+[`vignette("gamp", package = "KAMP")`](https://dliao1.github.io/KAMP/articles/gamp.md)
+for more.
+
+## B-KAMP
+
+[`bkamp()`](https://dliao1.github.io/KAMP/reference/bkamp.md) gives a
+z-statistic and p-value for clustering without computing the KAMP
+variance on the whole image, which makes it much faster on large images.
+It takes a marked `ppp` object with a rectangular window. Its `rvals`
+are relative: each value is a fraction of each block’s shorter side
+(e.g. `0.1` = 10%).
+
+``` r
+
+library(spatstat.geom)
+pp <- ppp(img$x, img$y, window = owin(range(img$x), range(img$y)),
+          marks = factor(img$immune))
+
+bkamp_univ <- bkamp(pp, rvals = c(0.05, 0.1, 0.15, 0.2, 0.25), mark1 = "immune")
+```
+
+The output has one row per radius with `r`, `z` (the combined
+z-statistic across blocks), and `pvalue`.
+[`bkamp_block()`](https://dliao1.github.io/KAMP/reference/bkamp_block.md)
+returns the blocks themselves. See
+[`vignette("bkamp", package = "KAMP")`](https://dliao1.github.io/KAMP/articles/bkamp.md)
+for more.
 
 # Documentation
 
