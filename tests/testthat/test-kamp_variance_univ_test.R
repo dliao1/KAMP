@@ -51,6 +51,8 @@ test_that("border correction is not implemented and errors everywhere", {
   expect_error(kamp_variance_helper(marked_pp, rvalue = 0.05, correction = "border"), msg)
   expect_error(kamp_variance(marked_pp, rvals = rvals, correction = "border"), msg)
   expect_error(kamp_expectation(marked_pp, rvals = rvals, correction = "border"), msg)
+  expect_error(kamp_expectation_biv(marked_pp, rvals = rvals, correction = "border",
+                                    mark1 = "immune", mark2 = "background"), msg)
 })
 
 test_that("kamp with variance = TRUE validates edge correction argument", {
