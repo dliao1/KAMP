@@ -1,49 +1,26 @@
 # Introduction
 
-`KAMP` is an R package for efficiently estimating Ripley’s K under
-complete spatial randomness using a robust statistical approach called
-**KAMP** (K adjusted by Analytical Moments of the Permutation
+`KAMP` is an R package for estimating Ripley’s K under a permutation
+null using KAMP (K adjusted by Analytical Moments of the Permutation
 distribution).
 
-Rather than repeatedly permuting marks across a point pattern and
-simulating a null distribution - the traditional way to get a
-permutation-based null for K - KAMP computes that permutation
-distribution’s mean and variance analytically in a closed form. This
-gives the same permutation-adapted baseline (one that accounts for
-spatial inhomogeneity, unlike the standard theoretical CSR baseline)
-without the computational cost of actually running permutations, making
-it more suitable for large-scale spatial analyses such as those
-encountered in spatial proteomics multiplex imaging datasets.
+The usual way to get a permutation null for K is to permute the marks
+many times and recompute K each time. KAMP instead computes the mean and
+variance of that permutation distribution in closed form. You get the
+same baseline, which (unlike theoretical CSR) accounts for inhomogeneity
+in the image, without having to run any permutations, so it scales to
+large multiplex imaging datasets.
 
-The package also includes two related methods:
+The package also includes GAMP, which does the same thing for the
+nearest-neighbor G function, and B-KAMP (blocked KAMP), a faster test
+for very large images. B-KAMP splits the image into rectangular blocks,
+computes a standardized KAMP statistic in each block, and combines them
+into one z-statistic and p-value
+([paper](https://arxiv.org/abs/2606.12021)).
 
-- **GAMP**: the same idea applied to the nearest-neighbor G function,
-  giving the exact permutation mean and variance of G.
-- **B-KAMP** (blocked KAMP): a faster test for very large images that
-  splits the image into rectangular blocks, computes a standardized KAMP
-  statistic in each block, and combines them into one z-statistic and
-  p-value ([paper](https://arxiv.org/abs/2606.12021)).
-
-# Overview
-
-This package provides functions to compute both **univariate** and
-**bivariate** KAMP expectation and variance (`spatstat` and matrix-based
-implementation both included). Supported edge corrections are
+All three support univariate and bivariate analyses. KAMP supports
 translational (`trans`/`translational`), isotropic (`iso`/`isotropic`),
 and no edge correction (`none`).
-
-## Table of Contents
-
-- [Installation](#installation)
-- [Input data](#input-data)
-- [Univariate](#univariate)
-- [Bivariate](#bivariate)
-- [Understanding the output](#understanding-the-output)
-- [GAMP](#gamp)
-- [B-KAMP](#b-kamp)
-- [Documentation](#documentation)
-- [Getting help](#getting-help)
-- [Citation](#citation)
 
 # Basic Functionality and Examples
 

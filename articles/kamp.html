@@ -67,47 +67,36 @@
 <div class="section level2">
 <h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
 </h2>
-<p>Hello and welcome to the <code>KAMP</code> package! This package is
-designed to calculate the expectation and variance of KAMP (K adjustment
-by Analytical Moments of the Permutation distribution) for point
-patterns with marks. The package is partially built on the
-<code>spatstat</code> package.</p>
-<p>The <code>KAMP</code> package provides functions to simulate point
-patterns, and calculate the KAMP expectation and variance. The package
-is still in development, and we welcome any feedback or suggestions for
-improvement. If you have any questions or issues, please feel free to
-reach out to us.</p>
+<p>Hello and welcome to the <code>KAMP</code> package! This package
+calculates the expectation and variance of KAMP (K adjustment by
+Analytical Moments of the Permutation distribution) for marked point
+patterns, and also includes functions to simulate point patterns. It
+heavily utilizes already existing functionality of the
+<code>spatstat</code> package, namely <code>Kest()</code> and
+<code>Kcross()</code>.</p>
+<p>The package is still in development, so if you have any questions,
+feedback or suggestions, please feel free to reach out to us!</p>
 </div>
 <div class="section level2">
 <h2 id="background">Background<a class="anchor" aria-label="anchor" href="#background"></a>
 </h2>
-<p>Some background before we start:</p>
-<ul>
-<li><p><strong><code>ppp</code> object</strong>: <code>spatstat</code>’s
-representation of a point pattern – a set of point locations
-(<code>x</code>/<code>y</code> coordinates) inside a bounding window,
-with a <code>marks</code> column labeling each point (e.g. by cell
-type). <code><a href="../reference/kamp.html">kamp()</a></code> can build one for you if you pass in a
-dataframe with columns for x,y, and marks, or you can pass one in
-directly.</p></li>
-<li><p><strong>Ripley’s K function</strong>: A measure of spatial
-clustering (Ripley, 1977). For a given radius <code>r</code>, K(r)
-roughly captures the expected number of additional points within
-distance <code>r</code> of a typical point, normalized by point density.
-Values higher than expected under randomness indicate clustering; lower
-values indicate dispersion (points spread out more than
-expected).</p></li>
-<li><p><strong>Complete spatial randomness (CSR)</strong>: The null
-hypothesis that points are distributed independently and uniformly at
-random. The <em>theoretical</em> K under CSR (<code>theo_csr</code>)
-assumes a homogeneous point density across the whole window, which is an
-assumption that’s often violated in real tissue images.</p></li>
-<li><p><strong>KAMP</strong>: KAMP computes the expectation and variance
-of K under a <em>permutation</em> null – what you’d see if the marks
-were randomly reassigned among the existing point locations. KAMP
-computes this permutation distribution’s moments analytically (in closed
-form).</p></li>
-</ul>
+<p>Ripley’s K (Ripley, 1977) measures spatial clustering. For a radius
+<code>r</code>, K(r) is roughly the expected number of other points
+within distance <code>r</code> of a typical point, scaled by point
+density. Values higher than expected under randomness suggest
+clustering, and lower values suggest dispersion.</p>
+<p>The usual baseline is complete spatial randomness (CSR), where points
+are placed independently and uniformly. The theoretical K under CSR
+(<code>theo_csr</code>) assumes the point density is the same or
+homogenous across the whole window, which often isn’t always true in
+tissue images. Instead, KAMP uses a permutation null (what you’d see if
+the marks were randomly reassigned among the existing cell locations)
+and computes its expectation and variance in a closed form, so no
+permutations actually have to be run.</p>
+<p><code><a href="../reference/kamp.html">kamp()</a></code> works on one image at a time. You can pass in a
+<code>spatstat</code> <code>ppp</code> object or a dataframe with x and
+y columns and a column of marks, and <code><a href="../reference/kamp.html">kamp()</a></code> will build the
+<code>ppp</code> for you.</p>
 </div>
 <div class="section level2">
 <h2 id="setup">Setup<a class="anchor" aria-label="anchor" href="#setup"></a>
@@ -129,9 +118,9 @@ form).</p></li>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://spatstat.org/" class="external-link">spatstat.random</a></span><span class="op">)</span></span>
 <span><span class="co">#&gt; Loading required package: spatstat.data</span></span>
 <span><span class="co">#&gt; Loading required package: spatstat.univar</span></span>
-<span><span class="co">#&gt; spatstat.univar 3.2-0</span></span>
+<span><span class="co">#&gt; spatstat.univar 3.2-1</span></span>
 <span><span class="co">#&gt; Loading required package: spatstat.geom</span></span>
-<span><span class="co">#&gt; spatstat.geom 3.8-3</span></span>
+<span><span class="co">#&gt; spatstat.geom 3.8-4</span></span>
 <span><span class="co">#&gt; spatstat.random 3.5-2</span></span>
 <span><span class="co">#devtools::load_all()</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">50</span><span class="op">)</span></span></code></pre></div>
@@ -178,15 +167,16 @@ bivariate analyses.</p>
 <p>The <code>ovarian_df</code> dataset is a small dataframe that
 contains a snapshot of 9 images of ovarian cancer cells from the
 <code>HumanOvarianCancerVP()</code> dataset in the
-<code>VectraPolarisData</code> package. Each image is represented by a
-unique sample ID, and within each image, there are multiple cells with
-their respective x and y coordinates. The dataset includes an
-<code>immune</code> column that indicates whether the cell is an immune
-cell or a background cell. There is also a <code>phenotype</code> column
-that indicates the type of cell, with levels “helper t cell”, “cytotoxic
-t cell”, “b cell”, “macrophage”, “tumor”, and “other”. The
-<code>x</code> and <code>y</code> columns represent the coordinates of
-the cells in the image.</p>
+<code>VectraPolarisData</code> package.</p>
+<p>The format of the <code>ovarian_df</code> dataset is as follows: -
+<code>sample_id</code>: Unique identifier for each image - Each image
+has multiple cells, so you will see multiple rows for each
+<code>sample_id</code> - <code>x</code>: x-coordinate of the cell in the
+image - <code>y</code>: y-coordinate of the cell in the image -
+<code>immune</code>: A binary variable indicating whether the cell is an
+immune cell or a background cell - <code>phenotype</code>: The type of
+cell, with levels “helper t cell”, “cytotoxic t cell”, “b cell”,
+“macrophage”, “tumor”, and “other”</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">ovarian_df</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">ovarian_df</span><span class="op">)</span></span>
@@ -266,7 +256,7 @@ when thinning (default is <code>0.5</code>). For example,
 </ul>
 <p>For univariate data, we only need to specify one marks variable. In
 this case, we set <code>univariate = TRUE</code> and
-<code>variance = FALSE</code> (the default).</p>
+<code>variance = FALSE</code>.</p>
 <ul>
 <li><p><code>univariate = TRUE</code> calculates the K function for one
 mark versus background.</p></li>
@@ -276,9 +266,9 @@ expectation.</p></li>
 default.</p></li>
 </ul>
 <p><strong>Choosing a correction:</strong> edge correction matters
-because points near the window’s boundary have fewer visible neighbors
-than points in the interior, which can bias K downward at larger radii
-if left uncorrected.</p>
+because points near the window’s boundary have naturally have fewer
+visible neighbors than points in the interior, which can bias our
+observed K.</p>
 <ul>
 <li>
 <code>"trans"</code>/<code>"translational"</code> (default):
@@ -290,8 +280,7 @@ correction, which reweights each pair of points by the fraction of the
 circle centered at one point (passing through the other) that lies
 inside the window.</li>
 <li>
-<code>"none"</code>: no edge correction - the fastest option, but
-can be biased when edge effects are significant.</li>
+<code>"none"</code>: no edge correction</li>
 </ul>
 <div class="section level4">
 <h4 id="subsetting-data">Subsetting Data<a class="anchor" aria-label="anchor" href="#subsetting-data"></a>
@@ -328,9 +317,7 @@ calculating the KAMP expectation for the <code>immune</code> marks
 variable against the background cells, using a sequence of distances
 from 0 to 100 with a step of 10. Furthermore, we use the option
 <code>univariate = TRUE</code> and specify the marks variable for the
-first mark as <code>mark1 = "immune"</code> - we are not setting
-<code>mark2</code> since we are only interested in the univariate
-case.</p>
+first mark as <code>mark1 = "immune"</code>.</p>
 <p>What’s returned is a data frame with the following columns:</p>
 <ul>
 <li><p><code>r</code>: The distance at which the K function is
@@ -384,10 +371,10 @@ permutation distribution.</p>
 <p><img src="kamp_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="100%"></p>
 <p>Looking at the plot, we can see that the KAMP CSR (blue line) is
 slightly higher than the theoretical CSR (black line) at larger
-distances. This result aligns with our expectations, as, if we view the
-plots of the first sample image, the first image is more inhomogeneous -
-i.e. there are large holes that could make the immune cells appear more
-clustered than expected under CSR.</p>
+distances. This makes sense - the observed K ais much higher than the
+CSR, but the KAMP is also higher, illustrating how it accounts for
+inhomogeneity and how comparing observed values to CSR alone could
+overestimate immune cell clustering</p>
 <p>Let’s plot the differences between k and the theo_csr and kamp_csr to
 get a better idea of what’s happening to Ripley’s K:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
@@ -423,7 +410,7 @@ larger than expected (clustering).</p>
 <p><strong>Note:</strong> Using <code>variance = TRUE</code> with
 <code>thin = TRUE</code> is not recommended. If both are set to TRUE, a
 warning will be given and the variance will still be calculated, but the
-results should be interpreted cautiously.</p>
+results should be interpreted cautiously!</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">univ_kamp_var</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/kamp.html">kamp</a></span><span class="op">(</span><span class="va">univ_data</span>,</span>
 <span>                      rvals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">100</span>, by <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
@@ -528,8 +515,7 @@ All other cells are in grey.</p>
 <code>univariate = FALSE</code> and specify the marks variables for both
 marks.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span></span>
-<span><span class="va">biv_kamp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/kamp.html">kamp</a></span><span class="op">(</span>df <span class="op">=</span> <span class="va">biv_data</span>,</span>
+<code class="sourceCode R"><span><span class="va">biv_kamp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/kamp.html">kamp</a></span><span class="op">(</span>df <span class="op">=</span> <span class="va">biv_data</span>,</span>
 <span>                 rvals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">100</span>, by <span class="op">=</span> <span class="fl">10</span><span class="op">)</span>,</span>
 <span>                 univariate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>                 mark_var <span class="op">=</span> <span class="va">mark_var</span>,</span>
@@ -789,42 +775,23 @@ and 1. This helps with performance on large datasets.</p>
 <div class="section level2">
 <h2 id="troubleshooting">Troubleshooting<a class="anchor" aria-label="anchor" href="#troubleshooting"></a>
 </h2>
-<p>Some messages and errors you might run into:</p>
-<ul>
-<li><p>“We expect the dataframe to be a single point process…”: this
-prints every time <code><a href="../reference/kamp.html">kamp()</a></code> runs and isn’t an error. It’s a
-reminder that if your dataframe has multiple images, you should subset
-to one <code>sample_id</code> at a time (like we do in this vignette)
-and loop over them.</p></li>
-<li><p><code>mark1 is not a mark in the point pattern object</code>: the
-value you gave <code>mark1</code> (or <code>mark2</code>) doesn’t
-exactly match any value in the marks column. Check
-<code>unique(your_df[[mark_var]])</code> to see what’s there.</p></li>
-<li><p><code>mark_var must be supplied and cannot be NULL or empty</code>:
-you passed in a dataframe but didn’t set <code>mark_var</code> (or left
-it empty).</p></li>
-<li><p><code>The mark_var column must have at least two unique values</code>:
-<code><a href="../reference/kamp.html">kamp()</a></code> needs at least two different marks (e.g. immune and
-background) to compare.</p></li>
-<li><p>“Variance calculation with KAMP-lite is not recommended”:
-thinning randomly drops points, which adds extra noise on top of what
-the KAMP variance accounts for, so take results with both
-<code>thin = TRUE</code> and <code>variance = TRUE</code> with a grain
-of salt.</p></li>
-</ul>
+<p>The message “We expect the dataframe to be a single point process…”
+prints every time <code><a href="../reference/kamp.html">kamp()</a></code> runs and is not an error. It’s
+just a reminder to subset to one <code>sample_id</code> at a time (like
+we do in this vignette) if your dataframe has multiple images.</p>
+<p>If you get
+<code>mark1 is not a mark in the point pattern object</code>, the value
+you gave <code>mark1</code> (or <code>mark2</code>) doesn’t exactly
+match anything in the marks column, so please check
+<code>unique(your_df[[mark_var]])</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="next-steps">Next Steps<a class="anchor" aria-label="anchor" href="#next-steps"></a>
 </h2>
-<ul>
-<li>The <a href="https://dliao1.github.io/KAMP/">README</a> has a
-shorter summary of <code><a href="../reference/kamp.html">kamp()</a></code>’s arguments and output.</li>
-<li>See <code><a href="../reference/kamp.html">?kamp</a></code> for all the arguments, and
-<code><a href="../reference/kamp_expectation.html">?kamp_expectation</a></code>, <code><a href="../reference/kamp_variance.html">?kamp_variance</a></code>,
-<code><a href="../reference/kamp_expectation_biv.html">?kamp_expectation_biv</a></code>, and <code><a href="../reference/kamp_variance_biv.html">?kamp_variance_biv</a></code>
-for the lower-level functions that <code><a href="../reference/kamp.html">kamp()</a></code> calls.</li>
-<li>If you run into problems, feel free to open an issue on <a href="https://github.com/dliao1/KAMP/issues" class="external-link">GitHub</a>.</li>
-</ul>
+<p>The <a href="https://dliao1.github.io/KAMP/">README</a> has a shorter
+summary of <code><a href="../reference/kamp.html">kamp()</a></code>’s arguments and output, and
+<code><a href="../reference/kamp.html">?kamp</a></code> lists all the arguments. If you run into problems,
+feel free to open an issue on <a href="https://github.com/dliao1/KAMP/issues" class="external-link">GitHub</a>.</p>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; R version 4.6.2 (2026-10-29)</span></span>
@@ -848,7 +815,7 @@ for the lower-level functions that <code><a href="../reference/kamp.html">kamp()
 <span><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt;  [1] spatstat.random_3.5-2 spatstat.geom_3.8-3   spatstat.univar_3.2-0</span></span>
+<span><span class="co">#&gt;  [1] spatstat.random_3.5-2 spatstat.geom_3.8-4   spatstat.univar_3.2-1</span></span>
 <span><span class="co">#&gt;  [4] spatstat.data_3.1-9   lubridate_1.9.5       forcats_1.0.1        </span></span>
 <span><span class="co">#&gt;  [7] stringr_1.6.0         dplyr_1.2.1           purrr_1.2.2          </span></span>
 <span><span class="co">#&gt; [10] readr_2.2.0           tidyr_1.3.2           tibble_3.3.1         </span></span>
@@ -859,10 +826,10 @@ for the lower-level functions that <code><a href="../reference/kamp.html">kamp()
 <span><span class="co">#&gt;  [4] spatstat.sparse_3.2-0  lattice_0.23-1         tzdb_0.5.0            </span></span>
 <span><span class="co">#&gt;  [7] vctrs_0.7.3            tools_4.6.2            spatstat.utils_3.2-6  </span></span>
 <span><span class="co">#&gt; [10] generics_0.1.4         goftest_1.2-3          pkgconfig_2.0.3       </span></span>
-<span><span class="co">#&gt; [13] Matrix_1.7-6           RColorBrewer_1.1-3     S7_0.2.2              </span></span>
+<span><span class="co">#&gt; [13] Matrix_1.7-6           RColorBrewer_1.1-3     S7_1.0.0              </span></span>
 <span><span class="co">#&gt; [16] desc_1.4.3             lifecycle_1.0.5        compiler_4.6.2        </span></span>
-<span><span class="co">#&gt; [19] farver_2.1.2           deldir_2.0-4           textshaping_1.0.5     </span></span>
-<span><span class="co">#&gt; [22] spatstat.explore_3.8-3 htmltools_0.5.9        sass_0.4.10           </span></span>
+<span><span class="co">#&gt; [19] farver_2.1.2           deldir_2.0-4           textshaping_1.1.0     </span></span>
+<span><span class="co">#&gt; [22] spatstat.explore_3.8-5 htmltools_0.5.9        sass_0.5.0            </span></span>
 <span><span class="co">#&gt; [25] yaml_2.3.12            pillar_1.11.1          pkgdown_2.2.1         </span></span>
 <span><span class="co">#&gt; [28] jquerylib_0.1.4        cachem_1.1.0           abind_1.4-8           </span></span>
 <span><span class="co">#&gt; [31] nlme_3.1-171           tidyselect_1.2.1       digest_0.6.39         </span></span>
@@ -873,7 +840,7 @@ for the lower-level functions that <code><a href="../reference/kamp.html">kamp()
 <span><span class="co">#&gt; [46] otel_0.3.0             scSpatialSIM_0.1.4     ragg_1.5.2            </span></span>
 <span><span class="co">#&gt; [49] hms_1.1.4              evaluate_1.0.5         knitr_1.52            </span></span>
 <span><span class="co">#&gt; [52] rlang_1.3.0            Rcpp_1.1.2             glue_1.8.1            </span></span>
-<span><span class="co">#&gt; [55] jsonlite_2.0.0         R6_2.6.1               systemfonts_1.3.3     </span></span>
+<span><span class="co">#&gt; [55] jsonlite_2.0.0         R6_2.6.1               systemfonts_1.3.4     </span></span>
 <span><span class="co">#&gt; [58] fs_2.1.0</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

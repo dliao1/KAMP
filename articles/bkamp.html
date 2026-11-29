@@ -78,7 +78,7 @@ of the background. The details of the method are in the <a href="https://arxiv.o
 walk through how to run it.</p>
 </div>
 <div class="section level2">
-<h2 id="background">Background<a class="anchor" aria-label="anchor" href="#background"></a>
+<h2 id="how-it-differs-from-kamp">How it differs from KAMP<a class="anchor" aria-label="anchor" href="#how-it-differs-from-kamp"></a>
 </h2>
 <p>A few things work differently from KAMP:</p>
 <ul>
@@ -90,11 +90,9 @@ Each value gets multiplied by a block’s shorter side, so in essence
 we’re taking each block and calculating KAMP at a radius that’s a
 proportion of that block’s size (e.g. 0.1 = 10% of the block’s shorter
 side). KAMP, on the other hand, uses absolute radii.</li>
-<li>Output: you only get a z-statistic and p-value at each radius, not K
-or a KAMP expectation curve. Use <code><a href="../reference/kamp.html">kamp()</a></code> if you want
-those.</li>
-<li>Input: B-KAMP needs a marked <code>ppp</code> object with a
-rectangular window.</li>
+<li>Output: you only get a z-statistic and p-value at each radius. So if
+your goal is to visualize K or KAMP curves at multiple radii, we
+recommend using <code><a href="../reference/kamp.html">kamp()</a></code> instead</li>
 </ul>
 <div class="section level3">
 <h3 id="choosing-rvals">Choosing <code>rvals</code><a class="anchor" aria-label="anchor" href="#choosing-rvals"></a>
@@ -130,8 +128,8 @@ variance).</p>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://spatstat.org/" class="external-link">spatstat.geom</a></span><span class="op">)</span></span>
 <span><span class="co">#&gt; Loading required package: spatstat.data</span></span>
 <span><span class="co">#&gt; Loading required package: spatstat.univar</span></span>
-<span><span class="co">#&gt; spatstat.univar 3.2-0</span></span>
-<span><span class="co">#&gt; spatstat.geom 3.8-3</span></span>
+<span><span class="co">#&gt; spatstat.univar 3.2-1</span></span>
+<span><span class="co">#&gt; spatstat.geom 3.8-4</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">50</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -365,39 +363,17 @@ per block gives fewer, bigger blocks:</p>
 <p><img src="bkamp_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level2">
-<h2 id="troubleshooting">Troubleshooting<a class="anchor" aria-label="anchor" href="#troubleshooting"></a>
+<h2 id="common-errors">Common errors<a class="anchor" aria-label="anchor" href="#common-errors"></a>
 </h2>
 <p>Most input checks are the same as for <code><a href="../reference/kamp.html">kamp()</a></code> (see the
-KAMP vignette). A few errors are specific to B-KAMP:</p>
-<ul>
-<li>
-<code>B-KAMP requires a positive-area rectangular observation window</code>:
-build your <code>ppp</code> with a rectangular <code><a href="https://rdrr.io/pkg/spatstat.geom/man/owin.html" class="external-link">owin()</a></code>,
-e.g. from the range of x and y.</li>
-<li>
-<code>No blocks satisfy the count and shape constraints</code>: try
-a smaller <code>n_min</code> or a larger
-<code>rho1</code>/<code>rho2</code>, or just use
-<code><a href="../reference/kamp.html">kamp()</a></code>.</li>
-<li>
-<code>No grid up to ... satisfies split_max</code>: increase
-<code>max_grid_dim</code> or <code>split_max</code>.</li>
-<li>
-<code>n_min exceeds the corresponding full-pattern counts</code>:
-<code>n_min</code> is bigger than the number of cells of that type in
-the whole image.</li>
-<li>
-<code>... points remain in residual cells and are excluded from B-KAMP</code>:
-a few points didn’t end up in any block.</li>
-<li>
-<code>z</code> is <code>NA</code>: this happens at radius 0 and
-sometimes at very small radii (see Choosing <code>rvals</code>
-above).</li>
-</ul>
-</div>
-<div class="section level2">
-<h2 id="next-steps">Next Steps<a class="anchor" aria-label="anchor" href="#next-steps"></a>
-</h2>
+KAMP vignette). The B-KAMP-specific one you’re most likely to see is
+<code>No blocks satisfy the count and shape constraints</code>, which
+usually means the image is too small or has too few target cells to
+split. Try a smaller <code>n_min</code> or a larger
+<code>rho1</code>/<code>rho2</code>, or just use <code><a href="../reference/kamp.html">kamp()</a></code>
+instead. B-KAMP also needs a rectangular window, so build your
+<code>ppp</code> with a rectangular <code><a href="https://rdrr.io/pkg/spatstat.geom/man/owin.html" class="external-link">owin()</a></code> (e.g. from the
+range of x and y).</p>
 <p>See <code><a href="../reference/bkamp.html">?bkamp</a></code> and <code><a href="../reference/bkamp_block.html">?bkamp_block</a></code> for the full
 list of arguments. If you run into problems, feel free to open an issue
 on <a href="https://github.com/dliao1/KAMP/issues" class="external-link">GitHub</a>.</p>
@@ -424,7 +400,7 @@ on <a href="https://github.com/dliao1/KAMP/issues" class="external-link">GitHub<
 <span><span class="co">#&gt; [1] stats     graphics  grDevices utils     datasets  methods   base     </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; other attached packages:</span></span>
-<span><span class="co">#&gt;  [1] spatstat.geom_3.8-3   spatstat.univar_3.2-0 spatstat.data_3.1-9  </span></span>
+<span><span class="co">#&gt;  [1] spatstat.geom_3.8-4   spatstat.univar_3.2-1 spatstat.data_3.1-9  </span></span>
 <span><span class="co">#&gt;  [4] lubridate_1.9.5       forcats_1.0.1         stringr_1.6.0        </span></span>
 <span><span class="co">#&gt;  [7] dplyr_1.2.1           purrr_1.2.2           readr_2.2.0          </span></span>
 <span><span class="co">#&gt; [10] tidyr_1.3.2           tibble_3.3.1          ggplot2_4.0.4        </span></span>
@@ -435,10 +411,10 @@ on <a href="https://github.com/dliao1/KAMP/issues" class="external-link">GitHub<
 <span><span class="co">#&gt;  [4] spatstat.sparse_3.2-0  lattice_0.23-1         tzdb_0.5.0            </span></span>
 <span><span class="co">#&gt;  [7] vctrs_0.7.3            tools_4.6.2            spatstat.utils_3.2-6  </span></span>
 <span><span class="co">#&gt; [10] generics_0.1.4         goftest_1.2-3          pkgconfig_2.0.3       </span></span>
-<span><span class="co">#&gt; [13] Matrix_1.7-6           RColorBrewer_1.1-3     S7_0.2.2              </span></span>
+<span><span class="co">#&gt; [13] Matrix_1.7-6           RColorBrewer_1.1-3     S7_1.0.0              </span></span>
 <span><span class="co">#&gt; [16] desc_1.4.3             lifecycle_1.0.5        compiler_4.6.2        </span></span>
-<span><span class="co">#&gt; [19] farver_2.1.2           deldir_2.0-4           textshaping_1.0.5     </span></span>
-<span><span class="co">#&gt; [22] spatstat.explore_3.8-3 htmltools_0.5.9        sass_0.4.10           </span></span>
+<span><span class="co">#&gt; [19] farver_2.1.2           deldir_2.0-4           textshaping_1.1.0     </span></span>
+<span><span class="co">#&gt; [22] spatstat.explore_3.8-5 htmltools_0.5.9        sass_0.5.0            </span></span>
 <span><span class="co">#&gt; [25] yaml_2.3.12            pillar_1.11.1          pkgdown_2.2.1         </span></span>
 <span><span class="co">#&gt; [28] jquerylib_0.1.4        cachem_1.1.0           abind_1.4-8           </span></span>
 <span><span class="co">#&gt; [31] nlme_3.1-171           tidyselect_1.2.1       digest_0.6.39         </span></span>
@@ -450,7 +426,7 @@ on <a href="https://github.com/dliao1/KAMP/issues" class="external-link">GitHub<
 <span><span class="co">#&gt; [49] hms_1.1.4              evaluate_1.0.5         knitr_1.52            </span></span>
 <span><span class="co">#&gt; [52] rlang_1.3.0            Rcpp_1.1.2             spatstat.random_3.5-2 </span></span>
 <span><span class="co">#&gt; [55] glue_1.8.1             jsonlite_2.0.0         R6_2.6.1              </span></span>
-<span><span class="co">#&gt; [58] systemfonts_1.3.3      fs_2.1.0</span></span></code></pre></div>
+<span><span class="co">#&gt; [58] systemfonts_1.3.4      fs_2.1.0</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

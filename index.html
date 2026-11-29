@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="KAMP: Permutation-Based Ripley's K Analysis for Spatial Point Patterns">
-<meta name="description" content="Provides functions to calculate KAMP, a more robust and scalable K-statistic for inhomogeneous spatial point pattern data.">
-<meta property="og:description" content="Provides functions to calculate KAMP, a more robust and scalable K-statistic for inhomogeneous spatial point pattern data.">
+<meta name="description" content="Computes the expectation and variance of Ripley's K and nearest-neighbor G under a permutation null in closed form (KAMP and GAMP), plus a block-based test for very large images (B-KAMP), for inhomogeneous spatial point pattern data.">
+<meta property="og:description" content="Computes the expectation and variance of Ripley's K and nearest-neighbor G under a permutation null in closed form (KAMP and GAMP), plus a block-based test for very large images (B-KAMP), for inhomogeneous spatial point pattern data.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -54,36 +54,10 @@
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
 </h1></div>
-<p><code>KAMP</code> is an R package for efficiently estimating Ripley’s K under complete spatial randomness using a robust statistical approach called <strong>KAMP</strong> (K adjusted by Analytical Moments of the Permutation distribution).</p>
-<p>Rather than repeatedly permuting marks across a point pattern and simulating a null distribution - the traditional way to get a permutation-based null for K - KAMP computes that permutation distribution’s mean and variance analytically in a closed form. This gives the same permutation-adapted baseline (one that accounts for spatial inhomogeneity, unlike the standard theoretical CSR baseline) without the computational cost of actually running permutations, making it more suitable for large-scale spatial analyses such as those encountered in spatial proteomics multiplex imaging datasets.</p>
-<p>The package also includes two related methods:</p>
-<ul>
-<li>
-<strong>GAMP</strong>: the same idea applied to the nearest-neighbor G function, giving the exact permutation mean and variance of G.</li>
-<li>
-<strong>B-KAMP</strong> (blocked KAMP): a faster test for very large images that splits the image into rectangular blocks, computes a standardized KAMP statistic in each block, and combines them into one z-statistic and p-value (<a href="https://arxiv.org/abs/2606.12021" class="external-link">paper</a>).</li>
-</ul>
-</div>
-<div class="section level1">
-<h1 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
-</h1>
-<p>This package provides functions to compute both <strong>univariate</strong> and <strong>bivariate</strong> KAMP expectation and variance (<code>spatstat</code> and matrix-based implementation both included). Supported edge corrections are translational (<code>trans</code>/<code>translational</code>), isotropic (<code>iso</code>/<code>isotropic</code>), and no edge correction (<code>none</code>).</p>
-<div class="section level2">
-<h2 id="table-of-contents">Table of Contents<a class="anchor" aria-label="anchor" href="#table-of-contents"></a>
-</h2>
-<ul>
-<li><a href="#installation">Installation</a></li>
-<li><a href="#input-data">Input data</a></li>
-<li><a href="#univariate">Univariate</a></li>
-<li><a href="#bivariate">Bivariate</a></li>
-<li><a href="#understanding-the-output">Understanding the output</a></li>
-<li><a href="#gamp">GAMP</a></li>
-<li><a href="#b-kamp">B-KAMP</a></li>
-<li><a href="#documentation">Documentation</a></li>
-<li><a href="#getting-help">Getting help</a></li>
-<li><a href="#citation">Citation</a></li>
-</ul>
-</div>
+<p><code>KAMP</code> is an R package for estimating Ripley’s K under a permutation null using KAMP (K adjusted by Analytical Moments of the Permutation distribution).</p>
+<p>The usual way to get a permutation null for K is to permute the marks many times and recompute K each time. KAMP instead computes the mean and variance of that permutation distribution in closed form. You get the same baseline, which (unlike theoretical CSR) accounts for inhomogeneity in the image, without having to run any permutations, so it scales to large multiplex imaging datasets.</p>
+<p>The package also includes GAMP, which does the same thing for the nearest-neighbor G function, and B-KAMP (blocked KAMP), a faster test for very large images. B-KAMP splits the image into rectangular blocks, computes a standardized KAMP statistic in each block, and combines them into one z-statistic and p-value (<a href="https://arxiv.org/abs/2606.12021" class="external-link">paper</a>).</p>
+<p>All three support univariate and bivariate analyses. KAMP supports translational (<code>trans</code>/<code>translational</code>), isotropic (<code>iso</code>/<code>isotropic</code>), and no edge correction (<code>none</code>).</p>
 </div>
 <div class="section level1">
 <h1 id="basic-functionality-and-examples">Basic Functionality and Examples<a class="anchor" aria-label="anchor" href="#basic-functionality-and-examples"></a>

@@ -14,7 +14,7 @@ since it covers most of the background. The details of the method are in
 the [B-KAMP paper](https://arxiv.org/abs/2606.12021); here we just walk
 through how to run it.
 
-## Background
+## How it differs from KAMP
 
 A few things work differently from KAMP:
 
@@ -28,11 +28,10 @@ A few things work differently from KAMP:
   each block and calculating KAMP at a radius that’s a proportion of
   that block’s size (e.g. 0.1 = 10% of the block’s shorter side). KAMP,
   on the other hand, uses absolute radii.
-- Output: you only get a z-statistic and p-value at each radius, not K
-  or a KAMP expectation curve. Use
-  [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md) if you
-  want those.
-- Input: B-KAMP needs a marked `ppp` object with a rectangular window.
+- Output: you only get a z-statistic and p-value at each radius. So if
+  your goal is to visualize K or KAMP curves at multiple radii, we
+  recommend using
+  [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md) instead
 
 ### Choosing `rvals`
 
@@ -66,8 +65,8 @@ library(tidyverse)
 library(spatstat.geom)
 #> Loading required package: spatstat.data
 #> Loading required package: spatstat.univar
-#> spatstat.univar 3.2-0
-#> spatstat.geom 3.8-3
+#> spatstat.univar 3.2-1
+#> spatstat.geom 3.8-4
 set.seed(50)
 ```
 
@@ -328,29 +327,18 @@ one_sample %>%
 
 ![](bkamp_files/figure-html/unnamed-chunk-12-1.png)
 
-## Troubleshooting
+## Common errors
 
 Most input checks are the same as for
 [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md) (see the
-KAMP vignette). A few errors are specific to B-KAMP:
-
-- `B-KAMP requires a positive-area rectangular observation window`:
-  build your `ppp` with a rectangular
-  [`owin()`](https://rdrr.io/pkg/spatstat.geom/man/owin.html), e.g. from
-  the range of x and y.
-- `No blocks satisfy the count and shape constraints`: try a smaller
-  `n_min` or a larger `rho1`/`rho2`, or just use
-  [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md).
-- `No grid up to ... satisfies split_max`: increase `max_grid_dim` or
-  `split_max`.
-- `n_min exceeds the corresponding full-pattern counts`: `n_min` is
-  bigger than the number of cells of that type in the whole image.
-- `... points remain in residual cells and are excluded from B-KAMP`: a
-  few points didn’t end up in any block.
-- `z` is `NA`: this happens at radius 0 and sometimes at very small
-  radii (see Choosing `rvals` above).
-
-## Next Steps
+KAMP vignette). The B-KAMP-specific one you’re most likely to see is
+`No blocks satisfy the count and shape constraints`, which usually means
+the image is too small or has too few target cells to split. Try a
+smaller `n_min` or a larger `rho1`/`rho2`, or just use
+[`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md) instead.
+B-KAMP also needs a rectangular window, so build your `ppp` with a
+rectangular [`owin()`](https://rdrr.io/pkg/spatstat.geom/man/owin.html)
+(e.g. from the range of x and y).
 
 See [`?bkamp`](https://dliao1.github.io/KAMP/reference/bkamp.md) and
 [`?bkamp_block`](https://dliao1.github.io/KAMP/reference/bkamp_block.md)
@@ -381,7 +369,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#>  [1] spatstat.geom_3.8-3   spatstat.univar_3.2-0 spatstat.data_3.1-9  
+#>  [1] spatstat.geom_3.8-4   spatstat.univar_3.2-1 spatstat.data_3.1-9  
 #>  [4] lubridate_1.9.5       forcats_1.0.1         stringr_1.6.0        
 #>  [7] dplyr_1.2.1           purrr_1.2.2           readr_2.2.0          
 #> [10] tidyr_1.3.2           tibble_3.3.1          ggplot2_4.0.4        
@@ -392,10 +380,10 @@ sessionInfo()
 #>  [4] spatstat.sparse_3.2-0  lattice_0.23-1         tzdb_0.5.0            
 #>  [7] vctrs_0.7.3            tools_4.6.2            spatstat.utils_3.2-6  
 #> [10] generics_0.1.4         goftest_1.2-3          pkgconfig_2.0.3       
-#> [13] Matrix_1.7-6           RColorBrewer_1.1-3     S7_0.2.2              
+#> [13] Matrix_1.7-6           RColorBrewer_1.1-3     S7_1.0.0              
 #> [16] desc_1.4.3             lifecycle_1.0.5        compiler_4.6.2        
-#> [19] farver_2.1.2           deldir_2.0-4           textshaping_1.0.5     
-#> [22] spatstat.explore_3.8-3 htmltools_0.5.9        sass_0.4.10           
+#> [19] farver_2.1.2           deldir_2.0-4           textshaping_1.1.0     
+#> [22] spatstat.explore_3.8-5 htmltools_0.5.9        sass_0.5.0            
 #> [25] yaml_2.3.12            pillar_1.11.1          pkgdown_2.2.1         
 #> [28] jquerylib_0.1.4        cachem_1.1.0           abind_1.4-8           
 #> [31] nlme_3.1-171           tidyselect_1.2.1       digest_0.6.39         
@@ -407,5 +395,5 @@ sessionInfo()
 #> [49] hms_1.1.4              evaluate_1.0.5         knitr_1.52            
 #> [52] rlang_1.3.0            Rcpp_1.1.2             spatstat.random_3.5-2 
 #> [55] glue_1.8.1             jsonlite_2.0.0         R6_2.6.1              
-#> [58] systemfonts_1.3.3      fs_2.1.0
+#> [58] systemfonts_1.3.4      fs_2.1.0
 ```

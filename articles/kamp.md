@@ -2,45 +2,38 @@
 
 ## Introduction
 
-Hello and welcome to the `KAMP` package! This package is designed to
-calculate the expectation and variance of KAMP (K adjustment by
-Analytical Moments of the Permutation distribution) for point patterns
-with marks. The package is partially built on the `spatstat` package.
+Hello and welcome to the `KAMP` package! This package calculates the
+expectation and variance of KAMP (K adjustment by Analytical Moments of
+the Permutation distribution) for marked point patterns, and also
+includes functions to simulate point patterns. It heavily utilizes
+already existing functionality of the `spatstat` package, namely
+`Kest()` and `Kcross()`.
 
-The `KAMP` package provides functions to simulate point patterns, and
-calculate the KAMP expectation and variance. The package is still in
-development, and we welcome any feedback or suggestions for improvement.
-If you have any questions or issues, please feel free to reach out to
-us.
+The package is still in development, so if you have any questions,
+feedback or suggestions, please feel free to reach out to us!
 
 ## Background
 
-Some background before we start:
+Ripley’s K (Ripley, 1977) measures spatial clustering. For a radius `r`,
+K(r) is roughly the expected number of other points within distance `r`
+of a typical point, scaled by point density. Values higher than expected
+under randomness suggest clustering, and lower values suggest
+dispersion.
 
-- **`ppp` object**: `spatstat`’s representation of a point pattern – a
-  set of point locations (`x`/`y` coordinates) inside a bounding window,
-  with a `marks` column labeling each point (e.g. by cell type).
-  [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md) can build
-  one for you if you pass in a dataframe with columns for x,y, and
-  marks, or you can pass one in directly.
+The usual baseline is complete spatial randomness (CSR), where points
+are placed independently and uniformly. The theoretical K under CSR
+(`theo_csr`) assumes the point density is the same or homogenous across
+the whole window, which often isn’t always true in tissue images.
+Instead, KAMP uses a permutation null (what you’d see if the marks were
+randomly reassigned among the existing cell locations) and computes its
+expectation and variance in a closed form, so no permutations actually
+have to be run.
 
-- **Ripley’s K function**: A measure of spatial clustering (Ripley,
-  1977). For a given radius `r`, K(r) roughly captures the expected
-  number of additional points within distance `r` of a typical point,
-  normalized by point density. Values higher than expected under
-  randomness indicate clustering; lower values indicate dispersion
-  (points spread out more than expected).
-
-- **Complete spatial randomness (CSR)**: The null hypothesis that points
-  are distributed independently and uniformly at random. The
-  *theoretical* K under CSR (`theo_csr`) assumes a homogeneous point
-  density across the whole window, which is an assumption that’s often
-  violated in real tissue images.
-
-- **KAMP**: KAMP computes the expectation and variance of K under a
-  *permutation* null – what you’d see if the marks were randomly
-  reassigned among the existing point locations. KAMP computes this
-  permutation distribution’s moments analytically (in closed form).
+[`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md) works on one
+image at a time. You can pass in a `spatstat` `ppp` object or a
+dataframe with x and y columns and a column of marks, and
+[`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md) will build
+the `ppp` for you.
 
 ## Setup
 
@@ -62,9 +55,9 @@ library(tidyverse)
 library(spatstat.random)
 #> Loading required package: spatstat.data
 #> Loading required package: spatstat.univar
-#> spatstat.univar 3.2-0
+#> spatstat.univar 3.2-1
 #> Loading required package: spatstat.geom
-#> spatstat.geom 3.8-3
+#> spatstat.geom 3.8-4
 #> spatstat.random 3.5-2
 #devtools::load_all()
 set.seed(50)
@@ -112,14 +105,16 @@ visualize them, and how to run bivariate analyses.
 
 The `ovarian_df` dataset is a small dataframe that contains a snapshot
 of 9 images of ovarian cancer cells from the `HumanOvarianCancerVP()`
-dataset in the `VectraPolarisData` package. Each image is represented by
-a unique sample ID, and within each image, there are multiple cells with
-their respective x and y coordinates. The dataset includes an `immune`
-column that indicates whether the cell is an immune cell or a background
-cell. There is also a `phenotype` column that indicates the type of
-cell, with levels “helper t cell”, “cytotoxic t cell”, “b cell”,
-“macrophage”, “tumor”, and “other”. The `x` and `y` columns represent
-the coordinates of the cells in the image.
+dataset in the `VectraPolarisData` package.
+
+The format of the `ovarian_df` dataset is as follows: - `sample_id`:
+Unique identifier for each image - Each image has multiple cells, so you
+will see multiple rows for each `sample_id` - `x`: x-coordinate of the
+cell in the image - `y`: y-coordinate of the cell in the image -
+`immune`: A binary variable indicating whether the cell is an immune
+cell or a background cell - `phenotype`: The type of cell, with levels
+“helper t cell”, “cytotoxic t cell”, “b cell”, “macrophage”, “tumor”,
+and “other”
 
 ``` r
 
@@ -212,7 +207,7 @@ has several parameters that allow us to customize the calculation:
   points.
 
 For univariate data, we only need to specify one marks variable. In this
-case, we set `univariate = TRUE` and `variance = FALSE` (the default).
+case, we set `univariate = TRUE` and `variance = FALSE`.
 
 - `univariate = TRUE` calculates the K function for one mark versus
   background.
@@ -222,8 +217,8 @@ case, we set `univariate = TRUE` and `variance = FALSE` (the default).
 - `correction` uses translational correction by default.
 
 **Choosing a correction:** edge correction matters because points near
-the window’s boundary have fewer visible neighbors than points in the
-interior, which can bias K downward at larger radii if left uncorrected.
+the window’s boundary have naturally have fewer visible neighbors than
+points in the interior, which can bias our observed K.
 
 - `"trans"`/`"translational"` (default): reweights each pair of points
   by how much the window overlaps with itself when shifted by their
@@ -231,8 +226,7 @@ interior, which can bias K downward at larger radii if left uncorrected.
 - `"iso"`/`"isotropic"`: Ripley’s isotropic correction, which reweights
   each pair of points by the fraction of the circle centered at one
   point (passing through the other) that lies inside the window.
-- `"none"`: no edge correction - the fastest option, but can be biased
-  when edge effects are significant.
+- `"none"`: no edge correction
 
 #### Subsetting Data
 
@@ -269,8 +263,7 @@ function. What we are doing here is calculating the KAMP expectation for
 the `immune` marks variable against the background cells, using a
 sequence of distances from 0 to 100 with a step of 10. Furthermore, we
 use the option `univariate = TRUE` and specify the marks variable for
-the first mark as `mark1 = "immune"` - we are not setting `mark2` since
-we are only interested in the univariate case.
+the first mark as `mark1 = "immune"`.
 
 What’s returned is a data frame with the following columns:
 
@@ -333,10 +326,10 @@ univ_kamp %>%
 
 Looking at the plot, we can see that the KAMP CSR (blue line) is
 slightly higher than the theoretical CSR (black line) at larger
-distances. This result aligns with our expectations, as, if we view the
-plots of the first sample image, the first image is more inhomogeneous -
-i.e. there are large holes that could make the immune cells appear more
-clustered than expected under CSR.
+distances. This makes sense - the observed K ais much higher than the
+CSR, but the KAMP is also higher, illustrating how it accounts for
+inhomogeneity and how comparing observed values to CSR alone could
+overestimate immune cell clustering
 
 Let’s plot the differences between k and the theo_csr and kamp_csr to
 get a better idea of what’s happening to Ripley’s K:
@@ -376,7 +369,7 @@ one-sided p-value for K being larger than expected (clustering).
 
 **Note:** Using `variance = TRUE` with `thin = TRUE` is not recommended.
 If both are set to TRUE, a warning will be given and the variance will
-still be calculated, but the results should be interpreted cautiously.
+still be calculated, but the results should be interpreted cautiously!
 
 ``` r
 
@@ -491,7 +484,6 @@ To calculate the KAMP expectation for bivariate data, we set
 `univariate = FALSE` and specify the marks variables for both marks.
 
 ``` r
-
 
 biv_kamp <- kamp(df = biv_data,
                  rvals = seq(0, 100, by = 10),
@@ -774,46 +766,25 @@ biv_kamp_lite_var %>%
 
 ## Troubleshooting
 
-Some messages and errors you might run into:
+The message “We expect the dataframe to be a single point process…”
+prints every time
+[`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md) runs and is
+not an error. It’s just a reminder to subset to one `sample_id` at a
+time (like we do in this vignette) if your dataframe has multiple
+images.
 
-- “We expect the dataframe to be a single point process…”: this prints
-  every time [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md)
-  runs and isn’t an error. It’s a reminder that if your dataframe has
-  multiple images, you should subset to one `sample_id` at a time (like
-  we do in this vignette) and loop over them.
-
-- `mark1 is not a mark in the point pattern object`: the value you gave
-  `mark1` (or `mark2`) doesn’t exactly match any value in the marks
-  column. Check `unique(your_df[[mark_var]])` to see what’s there.
-
-- `mark_var must be supplied and cannot be NULL or empty`: you passed in
-  a dataframe but didn’t set `mark_var` (or left it empty).
-
-- `The mark_var column must have at least two unique values`:
-  [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md) needs at
-  least two different marks (e.g. immune and background) to compare.
-
-- “Variance calculation with KAMP-lite is not recommended”: thinning
-  randomly drops points, which adds extra noise on top of what the KAMP
-  variance accounts for, so take results with both `thin = TRUE` and
-  `variance = TRUE` with a grain of salt.
+If you get `mark1 is not a mark in the point pattern object`, the value
+you gave `mark1` (or `mark2`) doesn’t exactly match anything in the
+marks column, so please check `unique(your_df[[mark_var]])`.
 
 ## Next Steps
 
-- The [README](https://dliao1.github.io/KAMP/) has a shorter summary of
-  [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md)’s
-  arguments and output.
-- See [`?kamp`](https://dliao1.github.io/KAMP/reference/kamp.md) for all
-  the arguments, and
-  [`?kamp_expectation`](https://dliao1.github.io/KAMP/reference/kamp_expectation.md),
-  [`?kamp_variance`](https://dliao1.github.io/KAMP/reference/kamp_variance.md),
-  [`?kamp_expectation_biv`](https://dliao1.github.io/KAMP/reference/kamp_expectation_biv.md),
-  and
-  [`?kamp_variance_biv`](https://dliao1.github.io/KAMP/reference/kamp_variance_biv.md)
-  for the lower-level functions that
-  [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md) calls.
-- If you run into problems, feel free to open an issue on
-  [GitHub](https://github.com/dliao1/KAMP/issues).
+The [README](https://dliao1.github.io/KAMP/) has a shorter summary of
+[`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md)’s arguments
+and output, and
+[`?kamp`](https://dliao1.github.io/KAMP/reference/kamp.md) lists all the
+arguments. If you run into problems, feel free to open an issue on
+[GitHub](https://github.com/dliao1/KAMP/issues).
 
 ``` r
 
@@ -839,7 +810,7 @@ sessionInfo()
 #> [1] stats     graphics  grDevices utils     datasets  methods   base     
 #> 
 #> other attached packages:
-#>  [1] spatstat.random_3.5-2 spatstat.geom_3.8-3   spatstat.univar_3.2-0
+#>  [1] spatstat.random_3.5-2 spatstat.geom_3.8-4   spatstat.univar_3.2-1
 #>  [4] spatstat.data_3.1-9   lubridate_1.9.5       forcats_1.0.1        
 #>  [7] stringr_1.6.0         dplyr_1.2.1           purrr_1.2.2          
 #> [10] readr_2.2.0           tidyr_1.3.2           tibble_3.3.1         
@@ -850,10 +821,10 @@ sessionInfo()
 #>  [4] spatstat.sparse_3.2-0  lattice_0.23-1         tzdb_0.5.0            
 #>  [7] vctrs_0.7.3            tools_4.6.2            spatstat.utils_3.2-6  
 #> [10] generics_0.1.4         goftest_1.2-3          pkgconfig_2.0.3       
-#> [13] Matrix_1.7-6           RColorBrewer_1.1-3     S7_0.2.2              
+#> [13] Matrix_1.7-6           RColorBrewer_1.1-3     S7_1.0.0              
 #> [16] desc_1.4.3             lifecycle_1.0.5        compiler_4.6.2        
-#> [19] farver_2.1.2           deldir_2.0-4           textshaping_1.0.5     
-#> [22] spatstat.explore_3.8-3 htmltools_0.5.9        sass_0.4.10           
+#> [19] farver_2.1.2           deldir_2.0-4           textshaping_1.1.0     
+#> [22] spatstat.explore_3.8-5 htmltools_0.5.9        sass_0.5.0            
 #> [25] yaml_2.3.12            pillar_1.11.1          pkgdown_2.2.1         
 #> [28] jquerylib_0.1.4        cachem_1.1.0           abind_1.4-8           
 #> [31] nlme_3.1-171           tidyselect_1.2.1       digest_0.6.39         
@@ -864,6 +835,6 @@ sessionInfo()
 #> [46] otel_0.3.0             scSpatialSIM_0.1.4     ragg_1.5.2            
 #> [49] hms_1.1.4              evaluate_1.0.5         knitr_1.52            
 #> [52] rlang_1.3.0            Rcpp_1.1.2             glue_1.8.1            
-#> [55] jsonlite_2.0.0         R6_2.6.1               systemfonts_1.3.3     
+#> [55] jsonlite_2.0.0         R6_2.6.1               systemfonts_1.3.4     
 #> [58] fs_2.1.0
 ```

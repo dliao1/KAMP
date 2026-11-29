@@ -3,20 +3,16 @@
 for a given spatial point pattern. This function calculates Ripley's K
 using both the traditional Ripley's K method (based on Kcross)
 and the KAMP-adjusted CSR baseline (based on Kest).
-The KAMP-adjusted CSR represents a more robust baseline for K (compared
-to traditional CSR) that accounts for spatial clustering or inhomogeneity
-in a point pattern compared to the traditional CSR assumption, while
-avoiding the computational burden of permuting the point pattern.
+Unlike theoretical CSR, the KAMP expectation accounts for inhomogeneity
+in the point pattern, without the computational cost of permuting the marks.
 Notes:
 This function uses the spatstat package under the hood.
 See ?Kcross and ?Kest for more details on the K calculation methods."><meta property="og:description" content="Computes the KAMP (K-function Adjusted for Marked Permutations) expectation
 for a given spatial point pattern. This function calculates Ripley's K
 using both the traditional Ripley's K method (based on Kcross)
 and the KAMP-adjusted CSR baseline (based on Kest).
-The KAMP-adjusted CSR represents a more robust baseline for K (compared
-to traditional CSR) that accounts for spatial clustering or inhomogeneity
-in a point pattern compared to the traditional CSR assumption, while
-avoiding the computational burden of permuting the point pattern.
+Unlike theoretical CSR, the KAMP expectation accounts for inhomogeneity
+in the point pattern, without the computational cost of permuting the marks.
 Notes:
 This function uses the spatstat package under the hood.
 See ?Kcross and ?Kest for more details on the K calculation methods."></head><body>
@@ -62,10 +58,8 @@ See ?Kcross and ?Kest for more details on the K calculation methods."></head><bo
 for a given spatial point pattern. This function calculates Ripley's K
 using both the traditional Ripley's K method (based on <code>Kcross</code>)
 and the KAMP-adjusted CSR baseline (based on <code>Kest</code>).</p>
-<p>The KAMP-adjusted CSR represents a more robust baseline for K (compared
-to traditional CSR) that accounts for spatial clustering or inhomogeneity
-in a point pattern compared to the traditional CSR assumption, while
-avoiding the computational burden of permuting the point pattern.</p>
+<p>Unlike theoretical CSR, the KAMP expectation accounts for inhomogeneity
+in the point pattern, without the computational cost of permuting the marks.</p>
 <p>Notes:</p>
 <p>This function uses the <code>spatstat</code> package under the hood.</p>
 <p>See <code>?Kcross</code> and <code>?Kest</code> for more details on the K calculation methods.</p>

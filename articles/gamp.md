@@ -3,19 +3,17 @@
 ## Introduction
 
 GAMP is the nearest-neighbor version of KAMP. Where KAMP adjusts
-Ripley’s K function, GAMP adjusts the **nearest-neighbor G function**:
-the distribution of distances from each point to its nearest neighbor.
-As with KAMP, GAMP computes the exact expectation and variance of G
-under a permutation null (what you’d see if the marks were randomly
+Ripley’s K function, GAMP adjusts the nearest-neighbor G function, which
+is the distribution of distances from each point to its nearest
+neighbor. As with KAMP, GAMP computes the exact expectation and variance
+of G under a permutation null (what you’d see if the marks were randomly
 reassigned among the existing cell locations) without actually running
-any permutations.
+any permutations!
 
 If you haven’t already, we’d suggest reading the KAMP vignette first
 ([`vignette("kamp", package = "KAMP")`](https://dliao1.github.io/KAMP/articles/kamp.md))
 since it covers most of the background. This vignette is just a quick
 walkthrough of GAMP.
-
-## Background
 
 For a radius `r`, G(r) is the fraction of `mark1` points whose nearest
 neighbor is within distance `r`. If G is higher than expected, points
@@ -323,29 +321,19 @@ univ_gamp_lite
 #> 13    60 0.873   0.725    0.795   0.0787
 ```
 
-## Troubleshooting
+## Notes
 
 Most input checks are the same as for
 [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md) (see the
-KAMP vignette). Two things that are specific to GAMP:
-
-- GAMP only supports `correction = "none"` right now, so passing any
-  other correction gives an error.
-- Bivariate G is not symmetric. The distance from each cytotoxic T cell
-  to its nearest helper T cell) ) would be a different quantity from the
-  reverse, so swapping `mark1` and `mark2` will change the results.
-
-## Next Steps
+KAMP vignette), with two differences. GAMP only supports
+`correction = "none"` right now, so any other correction gives an error.
+Also, bivariate G isn’t symmetric: the distance from each cytotoxic T
+cell to its nearest helper T cell would be different than the reverse,
+so swapping `mark1` and `mark2` does change the results!
 
 See [`?gamp`](https://dliao1.github.io/KAMP/reference/gamp.md) for all
-the arguments, and
-[`?gamp_expectation`](https://dliao1.github.io/KAMP/reference/gamp_expectation.md),
-[`?gamp_variance`](https://dliao1.github.io/KAMP/reference/gamp_variance.md),
-[`?gamp_expectation_biv`](https://dliao1.github.io/KAMP/reference/gamp_expectation_biv.md),
-and
-[`?gamp_variance_biv`](https://dliao1.github.io/KAMP/reference/gamp_variance_biv.md)
-for the lower-level functions. If you run into problems, feel free to
-open an issue on [GitHub](https://github.com/dliao1/KAMP/issues).
+the arguments. If you run into problems, feel free to open an issue on
+[GitHub](https://github.com/dliao1/KAMP/issues).
 
 ``` r
 
@@ -380,13 +368,13 @@ sessionInfo()
 #>  [4] spatstat.sparse_3.2-0  lattice_0.23-1         tzdb_0.5.0            
 #>  [7] vctrs_0.7.3            tools_4.6.2            spatstat.utils_3.2-6  
 #> [10] generics_0.1.4         goftest_1.2-3          pkgconfig_2.0.3       
-#> [13] Matrix_1.7-6           RColorBrewer_1.1-3     S7_0.2.2              
+#> [13] Matrix_1.7-6           RColorBrewer_1.1-3     S7_1.0.0              
 #> [16] desc_1.4.3             lifecycle_1.0.5        compiler_4.6.2        
-#> [19] farver_2.1.2           deldir_2.0-4           textshaping_1.0.5     
-#> [22] spatstat.explore_3.8-3 htmltools_0.5.9        sass_0.4.10           
+#> [19] farver_2.1.2           deldir_2.0-4           textshaping_1.1.0     
+#> [22] spatstat.explore_3.8-5 htmltools_0.5.9        sass_0.5.0            
 #> [25] yaml_2.3.12            pillar_1.11.1          pkgdown_2.2.1         
-#> [28] jquerylib_0.1.4        cachem_1.1.0           spatstat.univar_3.2-0 
-#> [31] abind_1.4-8            nlme_3.1-171           spatstat.geom_3.8-3   
+#> [28] jquerylib_0.1.4        cachem_1.1.0           spatstat.univar_3.2-1 
+#> [31] abind_1.4-8            nlme_3.1-171           spatstat.geom_3.8-4   
 #> [34] tidyselect_1.2.1       digest_0.6.39          stringi_1.8.9         
 #> [37] labeling_0.4.3         polyclip_1.10-7        fastmap_1.2.0         
 #> [40] grid_4.6.2             cli_3.6.6              magrittr_2.0.5        
@@ -396,5 +384,5 @@ sessionInfo()
 #> [52] hms_1.1.4              evaluate_1.0.5         knitr_1.52            
 #> [55] rlang_1.3.0            Rcpp_1.1.2             spatstat.random_3.5-2 
 #> [58] glue_1.8.1             jsonlite_2.0.0         R6_2.6.1              
-#> [61] systemfonts_1.3.3      fs_2.1.0
+#> [61] systemfonts_1.3.4      fs_2.1.0
 ```
