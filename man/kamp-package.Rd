@@ -21,7 +21,9 @@ Useful links:
 Authors:
 \itemize{
   \item Daisy Liao \email{daisy.liao@emory.edu} (\href{https://orcid.org/0009-0006-3449-475X}{ORCID})
+  \item Mingyu Go \email{gomg9157@kaist.ac.kr}
   \item Alex Soupir \email{alex.soupir@moffitt.org} (\href{https://orcid.org/0000-0003-1251-9179}{ORCID})
+  \item Hoseung Song \email{hoseung@kaist.ac.kr} (\href{https://orcid.org/0000-0003-2689-3735}{ORCID})
   \item Julia Wrobel \email{julia.wrobel@emory.edu} (\href{https://orcid.org/0000-0001-6783-1421}{ORCID})
 }
 
