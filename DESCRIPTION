@@ -18,7 +18,7 @@ Authors@R:
            email = "julia.wrobel@emory.edu",
            role = c("aut"),
            comment = c(ORCID = "0000-0001-6783-1421")))
-Description: Provides functions to calculate KAMP, a more robust and scalable K-statistic for inhomogeneous spatial point pattern data.
+Description: Computes the expectation and variance of Ripley's K and nearest-neighbor G under a permutation null in closed form (KAMP and GAMP), plus a block-based test for very large images (B-KAMP), for inhomogeneous spatial point pattern data.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

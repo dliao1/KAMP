@@ -23,14 +23,13 @@ B-KAMP (blocked KAMP) is a faster way to get a p-value for clustering or colocal
 
 If you haven't already, we'd suggest reading the KAMP vignette first (`vignette("kamp", package = "KAMP")`) since it covers most of the background. The details of the method are in the [B-KAMP paper](https://arxiv.org/abs/2606.12021); here we just walk through how to run it.
 
-# Background
+# How it differs from KAMP
 
 A few things work differently from KAMP:
 
 - Blocks: `bkamp_block()` splits the image into rectangles that each have enough target and background cells. The blocks are found once and then reused at every radius.
 - Radii: B-KAMP's `rvals` aren't in the units of the image. Each value gets multiplied by a block's shorter side, so in essence we're taking each block and calculating KAMP at a radius that's a proportion of that block's size (e.g. 0.1 = 10% of the block's shorter side). KAMP, on the other hand, uses absolute radii.
-- Output: you only get a z-statistic and p-value at each radius, not K or a KAMP expectation curve. Use `kamp()` if you want those.
-- Input: B-KAMP needs a marked `ppp` object with a rectangular window.
+- Output: you only get a z-statistic and p-value at each radius. So if your goal is to visualize K or KAMP curves at multiple radii, we recommend using `kamp()` instead
 
 ## Choosing `rvals`
 
@@ -134,7 +133,7 @@ univ_bkamp %>%
   theme_minimal()
 ```
 
-The dashed line is the one-sided 0.05 cutoff (z = 1.64). We can see that every z is  above it, so there's strong evidence that immune cells are clustered in this image.
+The dashed line is the one-sided 0.05 cutoff (z = 1.64). We can see that every z is above it, so there's strong evidence that immune cells are clustered in this image.
 
 # Bivariate
 
@@ -210,18 +209,9 @@ one_sample %>%
   theme(legend.position = "bottom")
 ```
 
-# Troubleshooting
+# Common errors
 
-Most input checks are the same as for `kamp()` (see the KAMP vignette). A few errors are specific to B-KAMP:
-
-- `B-KAMP requires a positive-area rectangular observation window`: build your `ppp` with a rectangular `owin()`, e.g. from the range of x and y.
-- `No blocks satisfy the count and shape constraints`: try a smaller `n_min` or a larger `rho1`/`rho2`, or just use `kamp()`.
-- `No grid up to ... satisfies split_max`: increase `max_grid_dim` or `split_max`.
-- `n_min exceeds the corresponding full-pattern counts`: `n_min` is bigger than the number of cells of that type in the whole image.
-- `... points remain in residual cells and are excluded from B-KAMP`: a few points didn't end up in any block.
-- `z` is `NA`: this happens at radius 0 and sometimes at very small radii (see Choosing `rvals` above).
-
-# Next Steps
+Most input checks are the same as for `kamp()` (see the KAMP vignette). The B-KAMP-specific one you're most likely to see is `No blocks satisfy the count and shape constraints`, which usually means the image is too small or has too few target cells to split. Try a smaller `n_min` or a larger `rho1`/`rho2`, or just use `kamp()` instead. B-KAMP also needs a rectangular window, so build your `ppp` with a rectangular `owin()` (e.g. from the range of x and y).
 
 See `?bkamp` and `?bkamp_block` for the full list of arguments. If you run into problems, feel free to open an issue on [GitHub](https://github.com/dliao1/KAMP/issues).
 

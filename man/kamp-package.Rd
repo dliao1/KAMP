@@ -6,7 +6,7 @@
 \alias{KAMP-package}
 \title{KAMP: KAMP: Permutation-Based Ripley's K Analysis for Spatial Point Patterns}
 \description{
-Provides functions to calculate KAMP, a more robust and scalable K-statistic for inhomogeneous spatial point pattern data.
+Computes the expectation and variance of Ripley's K and nearest-neighbor G under a permutation null in closed form (KAMP and GAMP), plus a block-based test for very large images (B-KAMP), for inhomogeneous spatial point pattern data.
 }
 \seealso{
 Useful links:

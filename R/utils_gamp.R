@@ -46,9 +46,9 @@ gamp_expectation_helper <- function(ppp_obj, rvals, mark1, mark2 = NULL, correct
   # Ex: One radius: tabulate(cp$i[cp$d <= curr_rval], nbins = npts)
 
   # For curr_rval = 0.5:
-  #  1. cp$d <= 0.5 -> TRUE TRUE FALSE FALSE FALSE FALSE
-  #2. cp$i[...] -> c(1, 2), the points that have a neighbor within 0.5
-  #3. tabulate(c(1, 2), nbins = 4) → 1 1 0 0
+  # 1. cp$d <= 0.5 -> TRUE TRUE FALSE FALSE FALSE FALSE
+  # 2. cp$i[...] -> c(1, 2), the points that have a neighbor within 0.5
+  # 3. tabulate(c(1, 2), nbins = 4) -> 1 1 0 0
 
   counts <- vapply(rvals, function(curr_rval) tabulate(cp$i[cp$d <= curr_rval], nbins = npts), integer(npts))
   counts <- matrix(counts, nrow = npts)

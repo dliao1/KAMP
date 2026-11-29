@@ -7,9 +7,8 @@
 #' Calculates Ripley's K using both the traditional Ripley's K method
 #' (based on `Kcross`) and the KAMP-adjusted CSR baseline (based on `Kest`).
 #'
-#' The KAMP-adjusted CSR represents a more robust baseline for K that accounts for spatial clustering or inhomogeneity
-#' in a point pattern compared to the traditional CSR assumption, while
-#' avoiding the computational burden of permuting the point pattern.
+#' Unlike theoretical CSR, the KAMP expectation accounts for inhomogeneity
+#' in the point pattern, without the computational cost of permuting the marks.
 #'
 #' For expectation, this function uses the `spatstat` package under the hood.
 #'

@@ -11,12 +11,11 @@ List kamp_pair_sums_trans_iso(IntegerVector i,
                               LogicalVector is_mark2,
                               int npts) {
 
-  // i, j = 1-based point indices for each close pair (validated in R)
-  // d = distance for each pair, sorted ascending
+  // i, j = indices for each close pair
+  // d = distance for each pair,
   // w = edge correction weight for each pair
-  // rvals = radii at which to compute sums, sorted ascending
-  // is_mark1, is_mark2 = whether each point has mark 1 / mark 2;
-  //   univariate passes the same vector for both, bivariate passes two
+  // rvals = radii at which to compute sums
+  // is_mark1, is_mark2 = whether each point has mark 1 / mark 2; so univariate passes the same vector for both, bivariate passes two
   // npts = total number of points
 
   int n_r = rvals.size(); // num radii
@@ -34,7 +33,7 @@ List kamp_pair_sums_trans_iso(IntegerVector i,
   double curr_Ksum = 0;
   int pair_index = 0;
 
-  for (int r_index = 0; r_index < n_r; r_index++) { // loop over all radii - where main speedup compared to R comes from
+  for (int r_index = 0; r_index < n_r; r_index++) { // loop over all radii
     double current_r = rvals[r_index];
 
     while (pair_index < npairs && d[pair_index] <= current_r) { // while curr pair num < total num of pairs and distance at that index <= current r

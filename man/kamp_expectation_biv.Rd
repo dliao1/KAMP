@@ -40,10 +40,8 @@ for bivariate point patterns. This function calculates Ripley's K
 using both the traditional Ripley's K method (based on \code{Kcross})
 and the KAMP-adjusted CSR baseline (based on \code{Kest}).
 
-The KAMP-adjusted CSR represents a more robust baseline for K (compared
-to traditional CSR) that accounts for spatial clustering or inhomogeneity
-in a point pattern compared to the traditional CSR assumption, while
-avoiding the computational burden of permuting the point pattern.
+Unlike theoretical CSR, the KAMP expectation accounts for inhomogeneity
+in the point pattern, without the computational cost of permuting the marks.
 
 Note: This function uses the \code{spatstat} package under the hood.
 See \code{?Kcross} and \code{?Kest} for more details on the K calculation methods.

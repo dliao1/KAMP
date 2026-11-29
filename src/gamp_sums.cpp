@@ -3,9 +3,15 @@
 #include <vector>
 using namespace Rcpp;
 
+// compute log(choose(a, b)) = log(a! / (b! * (a - b)!)) = lgamma(a + 1) - lgamma(b + 1) - lgamma(a - b + 1)
 static double log_choose(double a, double b) {
-  if (b < 0 || b > a) return R_NegInf;
-  return R::lgammafn(a + 1) - R::lgammafn(b + 1) - R::lgammafn(a - b + 1);
+  double result;
+  if (b < 0 || b > a) {
+    result = R_NegInf;
+  } else {
+    result = R::lgammafn(a + 1) - R::lgammafn(b + 1) - R::lgammafn(a - b + 1);
+  }
+  return result;
 }
 
 // [[Rcpp::export]]
@@ -18,16 +24,22 @@ List gamp_sums(IntegerVector nbr,
                int m2,
                bool univariate) {
 
-  // Close pairs sorted by (i, d): point p's neighbors are
-  // start[p] .. start[p + 1] - 1, nearest first
-  // "mark2" below means mark1 for univariate G
+  // Close pairs sorted by (i, d): point p's neighbors would be start[p] .. start[p + 1] - 1, with the nearest first
+  // "mark2" in later comments means mark1 for univariate G
 
   int n_r = rvals.size();
   double N = npts;
 
-  // number of mark2 points among the others, given p (t1) or p and q (t2) are mark1
-  int t1 = univariate ? m1 - 1 : m2;
-  int t2 = univariate ? m1 - 2 : m2;
+  // number of mark2 points among the others, given p (t1) or p and q (t2) are fixed as mark1
+  // univariate
+  // if p is mark1, then there are m1 - 1 mark1 points among the other N - 1 points
+  // if p and q are mark1, then there are m1 - 2 left among the other N - 2 points
+  int t1 = m2;
+  int t2 = m2;
+  if (univariate) {
+    t1 = m1 - 1;
+    t2 = m1 - 2;
+  }
 
   // B1[k] = P(none of k points is mark2 | p is mark1)
   std::vector<double> B1(npts + 1, 0.0);
@@ -64,7 +76,9 @@ List gamp_sums(IntegerVector nbr,
     for (int p = 0; p < npts; p++) {
       deg[p] = std::upper_bound(d.begin() + start[p], d.begin() + start[p + 1], current_r) -
                (d.begin() + start[p]);
-      if (deg[p] > maxdeg) maxdeg = deg[p];
+      if (deg[p] > maxdeg) {
+        maxdeg = deg[p];
+      }
     }
 
     // mu_p = P(p is mark1 and has a mark2 neighbor within r)
@@ -78,8 +92,7 @@ List gamp_sums(IntegerVector nbr,
 
     // Var(G) = (1/m1^2) * [sum mu_p (1 - mu_p) + 2 * sum_{p<q} (pi_pq - mu_p mu_q)]
     // pi_pq = P(p and q are mark1 and both have a mark2 neighbor)
-    // First treat every pair as far apart (no shared neighbors), then correct
-    // the pairs that are neighbors or share neighbors
+    // First treat every pair as far apart (no shared neighbors), then correct the pairs that are neighbors or share neighbors
 
     double sum_pi = 0.0;
     if (pairs) {
@@ -91,38 +104,48 @@ List gamp_sums(IntegerVector nbr,
       }
       double pairB2 = 0.0; // sum_{p<q} B2[n_p + n_q]
       for (int a = 0; a <= maxdeg; a++) {
-        if (hist[a] == 0) continue;
-        pairB2 += hist[a] * (hist[a] - 1) / 2.0 * B2[2 * a];
-        for (int b = a + 1; b <= maxdeg; b++) {
-          if (hist[b] == 0) continue;
-          pairB2 += hist[a] * hist[b] * B2[a + b];
+        if (hist[a] > 0) {
+          pairB2 += hist[a] * (hist[a] - 1) / 2.0 * B2[2 * a];
+          for (int b = a + 1; b <= maxdeg; b++) {
+            if (hist[b] > 0) {
+              pairB2 += hist[a] * hist[b] * B2[a + b];
+            }
+          }
         }
       }
       sum_pi = cf * (N * (N - 1) / 2.0 - (N - 1) * sumB2 + pairB2);
 
       for (int p = 0; p < npts; p++) {
         int dp = deg[p];
-        for (int k = start[p]; k < start[p] + dp; k++) isnb[nbr[k] - 1] = 1;
+        for (int k = start[p]; k < start[p] + dp; k++) {
+          isnb[nbr[k] - 1] = 1;
+        }
 
-        // count neighbors shared by p and q (p -> u -> q)
+        // count neighbors shared by p and q
         for (int k = start[p]; k < start[p] + dp; k++) {
           int u = nbr[k] - 1;
           for (int k2 = start[u]; k2 < start[u] + deg[u]; k2++) {
             int q = nbr[k2] - 1;
-            if (q == p) continue;
-            if (cnt[q] == 0) touched.push_back(q);
-            cnt[q]++;
+            if (q != p) {
+              if (cnt[q] == 0) {
+                touched.push_back(q);
+              }
+              cnt[q]++;
+            }
           }
         }
 
         // neighbor pairs (univariate: p and q are each other's mark1 neighbor, so pi = cf)
         for (int k = start[p]; k < start[p] + dp; k++) {
           int q = nbr[k] - 1;
-          if (q <= p) continue;
-          int dq = deg[q];
-          double pi_pq = univariate ? cf :
-            cf * (1.0 - B2[dp - 1] - B2[dq - 1] + B2[dp + dq - 2 - cnt[q]]);
-          sum_pi += pi_pq - cf * (1.0 - B2[dp] - B2[dq] + B2[dp + dq]);
+          if (q > p) {
+            int dq = deg[q];
+            double pi_pq = cf;
+            if (!univariate) {
+              pi_pq = cf * (1.0 - B2[dp - 1] - B2[dq - 1] + B2[dp + dq - 2 - cnt[q]]);
+            }
+            sum_pi += pi_pq - cf * (1.0 - B2[dp] - B2[dq] + B2[dp + dq]);
+          }
         }
 
         // non-neighbor pairs that share neighbors
@@ -134,13 +157,18 @@ List gamp_sums(IntegerVector nbr,
           cnt[q] = 0;
         }
         touched.clear();
-        for (int k = start[p]; k < start[p] + dp; k++) isnb[nbr[k] - 1] = 0;
+        for (int k = start[p]; k < start[p] + dp; k++) {
+          isnb[nbr[k] - 1] = 0;
+        }
       }
     }
 
     double sum_mumu = (sum_mu * sum_mu - sum_mu2) / 2.0; // sum_{p<q} mu_p mu_q
     double v = ((sum_mu - sum_mu2) + 2.0 * (sum_pi - sum_mumu)) / ((double) m1 * m1);
-    var_G[r_index] = v > 0 ? v : 0.0;
+    if (v < 0) {
+      v = 0.0;
+    }
+    var_G[r_index] = v;
   }
 
   return List::create(
