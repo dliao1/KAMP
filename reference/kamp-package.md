@@ -21,8 +21,13 @@ Authors:
 - Daisy Liao <daisy.liao@emory.edu>
   ([ORCID](https://orcid.org/0009-0006-3449-475X))
 
+- Mingyu Go <gomg9157@kaist.ac.kr>
+
 - Alex Soupir <alex.soupir@moffitt.org>
   ([ORCID](https://orcid.org/0000-0003-1251-9179))
+
+- Hoseung Song <hoseung@kaist.ac.kr>
+  ([ORCID](https://orcid.org/0000-0003-2689-3735))
 
 - Julia Wrobel <julia.wrobel@emory.edu>
   ([ORCID](https://orcid.org/0000-0001-6783-1421))
