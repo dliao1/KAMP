@@ -9,13 +9,15 @@ many times and recompute K each time. KAMP instead computes the mean and
 variance of that permutation distribution in closed form. You get the
 same baseline, which (unlike theoretical CSR) accounts for inhomogeneity
 in the image, without having to run any permutations, so it scales to
-large multiplex imaging datasets.
+large multiplex imaging datasets
+([paper](https://arxiv.org/abs/2412.08498)).
 
 The package also includes GAMP, which does the same thing for the
-nearest-neighbor G function, and B-KAMP (blocked KAMP), a faster test
-for very large images. B-KAMP splits the image into rectangular blocks,
-computes a standardized KAMP statistic in each block, and combines them
-into one z-statistic and p-value
+nearest-neighbor G function
+([paper](https://doi.org/10.1101/2025.06.11.659088)), and B-KAMP
+(blocked KAMP), a faster test for very large images. B-KAMP splits the
+image into rectangular blocks, computes a standardized KAMP statistic in
+each block, and combines them into one z-statistic and p-value
 ([paper](https://arxiv.org/abs/2606.12021)).
 
 All three support univariate and bivariate analyses. KAMP supports
@@ -27,6 +29,7 @@ vignettes on how to get started with KAMP, GAMP, and B-KAMP. We
 recommend starting with the KAMP vignette, which provides a lot more
 background and context! Here are links to the vignettes:
 
+- [Documentation](https://dliao1.github.io/KAMP/)\]
 - [KAMP vignette](https://dliao1.github.io/KAMP/articles/kamp.html)
 - [GAMP vignette](https://dliao1.github.io/KAMP/articles/gamp.html)
 - [B-KAMP vignette](https://dliao1.github.io/B-KAMP/articles/bkamp.html)
@@ -189,10 +192,6 @@ z-statistic across blocks), and `pvalue`.
 returns the blocks themselves. See
 [`vignette("bkamp", package = "KAMP")`](https://dliao1.github.io/KAMP/articles/bkamp.md)
 for more.
-
-# Documentation
-
-Link to documentation and vignettes: <https://dliao1.github.io/KAMP/>
 
 # Getting help
 

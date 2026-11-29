@@ -55,11 +55,13 @@
 <div class="page-header"><h1 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
 </h1></div>
 <p><code>KAMP</code> is an R package for estimating Ripley’s K under a permutation null using KAMP (K adjusted by Analytical Moments of the Permutation distribution).</p>
-<p>The usual way to get a permutation null for K is to permute the marks many times and recompute K each time. KAMP instead computes the mean and variance of that permutation distribution in closed form. You get the same baseline, which (unlike theoretical CSR) accounts for inhomogeneity in the image, without having to run any permutations, so it scales to large multiplex imaging datasets.</p>
-<p>The package also includes GAMP, which does the same thing for the nearest-neighbor G function, and B-KAMP (blocked KAMP), a faster test for very large images. B-KAMP splits the image into rectangular blocks, computes a standardized KAMP statistic in each block, and combines them into one z-statistic and p-value (<a href="https://arxiv.org/abs/2606.12021" class="external-link">paper</a>).</p>
+<p>The usual way to get a permutation null for K is to permute the marks many times and recompute K each time. KAMP instead computes the mean and variance of that permutation distribution in closed form. You get the same baseline, which (unlike theoretical CSR) accounts for inhomogeneity in the image, without having to run any permutations, so it scales to large multiplex imaging datasets (<a href="https://arxiv.org/abs/2412.08498" class="external-link">paper</a>).</p>
+<p>The package also includes GAMP, which does the same thing for the nearest-neighbor G function (<a href="https://doi.org/10.1101/2025.06.11.659088" class="external-link">paper</a>), and B-KAMP (blocked KAMP), a faster test for very large images. B-KAMP splits the image into rectangular blocks, computes a standardized KAMP statistic in each block, and combines them into one z-statistic and p-value (<a href="https://arxiv.org/abs/2606.12021" class="external-link">paper</a>).</p>
 <p>All three support univariate and bivariate analyses. KAMP supports translational (<code>trans</code>/<code>translational</code>), isotropic (<code>iso</code>/<code>isotropic</code>), and no edge correction (<code>none</code>).</p>
 <p>After reading this README, you might also want to check out some of the vignettes on how to get started with KAMP, GAMP, and B-KAMP. We recommend starting with the KAMP vignette, which provides a lot more background and context! Here are links to the vignettes:</p>
 <ul>
+<li>
+<a href="https://dliao1.github.io/KAMP/">Documentation</a>]</li>
 <li><a href="https://dliao1.github.io/KAMP/articles/kamp.html">KAMP vignette</a></li>
 <li><a href="https://dliao1.github.io/KAMP/articles/gamp.html">GAMP vignette</a></li>
 <li><a href="https://dliao1.github.io/B-KAMP/articles/bkamp.html" class="external-link">B-KAMP vignette</a></li>
@@ -192,11 +194,6 @@
 <span><span class="va">bkamp_univ</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/bkamp.html">bkamp</a></span><span class="op">(</span><span class="va">pp</span>, rvals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.05</span>, <span class="fl">0.1</span>, <span class="fl">0.15</span>, <span class="fl">0.2</span>, <span class="fl">0.25</span><span class="op">)</span>, mark1 <span class="op">=</span> <span class="st">"immune"</span><span class="op">)</span></span></code></pre></div>
 <p>The output has one row per radius with <code>r</code>, <code>z</code> (the combined z-statistic across blocks), and <code>pvalue</code>. <code><a href="reference/bkamp_block.html">bkamp_block()</a></code> returns the blocks themselves. See <code><a href="articles/bkamp.html">vignette("bkamp", package = "KAMP")</a></code> for more.</p>
 </div>
-</div>
-<div class="section level1">
-<h1 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a>
-</h1>
-<p>Link to documentation and vignettes: <a href="https://dliao1.github.io/KAMP/" class="uri">https://dliao1.github.io/KAMP/</a></p>
 </div>
 <div class="section level1">
 <h1 id="getting-help">Getting help<a class="anchor" aria-label="anchor" href="#getting-help"></a>
