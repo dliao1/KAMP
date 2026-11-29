@@ -1,14 +1,15 @@
 # Introduction
 `KAMP` is an R package for estimating Ripley's K under a permutation null using KAMP (K adjusted by Analytical Moments of the Permutation distribution). 
 
-The usual way to get a permutation null for K is to permute the marks many times and recompute K each time. KAMP instead computes the mean and variance of that permutation distribution in closed form. You get the same baseline, which (unlike theoretical CSR) accounts for inhomogeneity in the image, without having to run any permutations, so it scales to large multiplex imaging datasets.
+The usual way to get a permutation null for K is to permute the marks many times and recompute K each time. KAMP instead computes the mean and variance of that permutation distribution in closed form. You get the same baseline, which (unlike theoretical CSR) accounts for inhomogeneity in the image, without having to run any permutations, so it scales to large multiplex imaging datasets ([paper](https://arxiv.org/abs/2412.08498)).
 
-The package also includes GAMP, which does the same thing for the nearest-neighbor G function, and B-KAMP (blocked KAMP), a faster test for very large images. B-KAMP splits the image into rectangular blocks, computes a standardized KAMP statistic in each block, and combines them into one z-statistic and p-value ([paper](https://arxiv.org/abs/2606.12021)).
+The package also includes GAMP, which does the same thing for the nearest-neighbor G function ([paper](https://doi.org/10.1101/2025.06.11.659088)), and B-KAMP (blocked KAMP), a faster test for very large images. B-KAMP splits the image into rectangular blocks, computes a standardized KAMP statistic in each block, and combines them into one z-statistic and p-value ([paper](https://arxiv.org/abs/2606.12021)).
 
 All three support univariate and bivariate analyses. KAMP supports translational (`trans`/`translational`), isotropic (`iso`/`isotropic`), and no edge correction (`none`).
 
 After reading this README, you might also want to check out some of the vignettes on how to get started with KAMP, GAMP, and B-KAMP. We recommend starting with the KAMP vignette, which provides a lot more background and context! Here are links to the vignettes: 
 
+- [Documentation](https://dliao1.github.io/KAMP/)]
 - [KAMP vignette](https://dliao1.github.io/KAMP/articles/kamp.html)
 - [GAMP vignette](https://dliao1.github.io/KAMP/articles/gamp.html)
 - [B-KAMP vignette](https://dliao1.github.io/B-KAMP/articles/bkamp.html)
@@ -108,9 +109,6 @@ bkamp_univ <- bkamp(pp, rvals = c(0.05, 0.1, 0.15, 0.2, 0.25), mark1 = "immune")
 ```
 
 The output has one row per radius with `r`, `z` (the combined z-statistic across blocks), and `pvalue`. `bkamp_block()` returns the blocks themselves. See `vignette("bkamp", package = "KAMP")` for more.
-
-# Documentation
-Link to documentation and vignettes: https://dliao1.github.io/KAMP/
 
 # Getting help
 If you run into a bug or have a question, please [open an issue on GitHub](https://github.com/dliao1/KAMP/issues).
