@@ -9,10 +9,10 @@ All three support univariate and bivariate analyses. KAMP supports translational
 
 After reading this README, you might also want to check out some of the vignettes on how to get started with KAMP, GAMP, and B-KAMP. We recommend starting with the KAMP vignette, which provides a lot more background and context! Here are links to the vignettes: 
 
-- [Documentation](https://dliao1.github.io/KAMP/)
+- [Function references](https://dliao1.github.io/KAMP/reference/)
 - [KAMP vignette](https://dliao1.github.io/KAMP/articles/kamp.html)
 - [GAMP vignette](https://dliao1.github.io/KAMP/articles/gamp.html)
-- [B-KAMP vignette](https://dliao1.github.io/B-KAMP/articles/bkamp.html)
+- [B-KAMP vignette](https://dliao1.github.io/KAMP/articles/bkamp.html)
 
 # Basic Functionality and Examples
 ## Installation
