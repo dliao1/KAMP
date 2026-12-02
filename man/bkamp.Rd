@@ -5,10 +5,11 @@
 \title{B-KAMP}
 \usage{
 bkamp(
-  ppp_obj,
+  df,
   rvals = c(0, 0.05, 0.075, 0.1, 0.15, 0.2),
   univariate = TRUE,
   correction = "trans",
+  mark_var = NULL,
   mark1,
   mark2 = NULL,
   split_max = NULL,
@@ -19,7 +20,9 @@ bkamp(
 )
 }
 \arguments{
-\item{ppp_obj}{A marked \code{ppp} with a rectangular observation window.}
+\item{df}{Either a marked \code{ppp} object with a rectangular observation window, or a
+data.frame with \code{x}/\code{y} columns and a marks column named by \code{mark_var}. A data.frame is
+turned into a \code{ppp} with a rectangular window from the range of \code{x} and \code{y}.}
 
 \item{rvals}{Relative radii. Each value is multiplied by each block's shorter
 side to obtain the absolute radius used for within-block K calculations.}
@@ -28,11 +31,14 @@ side to obtain the absolute radius used for within-block K calculations.}
 
 \item{correction}{Type of edge correction. Defaults to translational.}
 
+\item{mark_var}{Column name in \code{df} containing the marks. Required when \code{df} is a data.frame;
+ignored when \code{df} is already a \code{ppp} object.}
+
 \item{mark1}{Variable used to mark the points in the point pattern object for the first type.}
 
 \item{mark2}{Variable used to mark the points in the point pattern object for the second type (optional, only used if \code{univariate} is FALSE).}
 
-\item{split_max}{Maximum point count per initial grid cell. NULL uses \code{sqrt(n)}, where n denotes the total number of points in \code{ppp_obj}.}
+\item{split_max}{Maximum point count per initial grid cell. NULL uses \code{sqrt(n)}, where n denotes the total number of points in the supplied df or ppp obj.}
 
 \item{n_min}{Minimum target/background counts, or type1/type2/background counts.
 NULL uses the paper's square-root thresholds based on full-pattern counts.}

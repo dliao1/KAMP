@@ -98,14 +98,11 @@ gamp_biv <- gamp(df = img, rvals = seq(0, 60, by = 5), univariate = FALSE,
 The output has the same layout as `kamp()`, with `g`, `gamp_csr`, and `gamp` in place of `k`, `kamp_csr`, and `kamp`. See `vignette("gamp", package = "KAMP")` for more.
 
 ## B-KAMP
-`bkamp()` gives a z-statistic and p-value for clustering without computing the KAMP variance on the whole image, which makes it much faster on large images. It takes a marked `ppp` object with a rectangular window. Its `rvals` are relative: each value is a fraction of each block's shorter side (e.g. `0.1` = 10%).
+`bkamp()` splits a marked point pattern into disjoint rectangular blocks, computes the KAMP expectation and variance within each block, and combines the standardized block-level statistics into a single z-statistic and p-value for spatial clustering. Because the KAMP variance is only computed on the much smaller blocks rather than on the whole image, B-KAMP is much faster on large images. Like `kamp()`, it takes either a dataframe (with `mark_var`) or a marked `ppp` object with a rectangular window; a dataframe gets a rectangular window from the range of `x` and `y`. Its `rvals` are relative: each value is a fraction of each block's shorter side (e.g. `0.1` = 10%).
 
 ```r
-library(spatstat.geom)
-pp <- ppp(img$x, img$y, window = owin(range(img$x), range(img$y)),
-          marks = factor(img$immune))
-
-bkamp_univ <- bkamp(pp, rvals = c(0.05, 0.1, 0.15, 0.2, 0.25), mark1 = "immune")
+bkamp_univ <- bkamp(img, rvals = c(0.05, 0.1, 0.15, 0.2, 0.25),
+                    mark_var = "immune", mark1 = "immune")
 ```
 
 The output has one row per radius with `r`, `z` (the combined z-statistic across blocks), and `pvalue`. `bkamp_block()` returns the blocks themselves. See `vignette("bkamp", package = "KAMP")` for more.

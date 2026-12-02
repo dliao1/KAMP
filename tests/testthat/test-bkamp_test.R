@@ -75,6 +75,22 @@ test_that("bkamp and bkamp_Rcpp agree", {
   expect_equal(a2, b2, tolerance = 1e-8)
 })
 
+test_that("bkamp gives the same result for a data frame and a ppp", {
+  df <- data.frame(x = bk_x, y = bk_y, immune = bk_mk)
+  # the data frame window is built from the range of x and y
+  pp_range <- spatstat.geom::ppp(bk_x, bk_y,
+                                 window = spatstat.geom::owin(range(bk_x), range(bk_y)),
+                                 marks = factor(bk_mk))
+  from_df <- suppressWarnings(bkamp(df, rvals = bk_rel, mark_var = "immune", mark1 = "immune"))
+  from_pp <- suppressWarnings(bkamp(pp_range, rvals = bk_rel, mark1 = "immune"))
+  expect_equal(from_df, from_pp)
+
+  expect_error(bkamp(df, rvals = bk_rel, mark1 = "immune"), "mark_var must be supplied")
+  expect_error(bkamp(df, rvals = bk_rel, mark_var = "nope", mark1 = "immune"), "not found")
+  expect_error(bkamp(as.matrix(df), rvals = bk_rel, mark1 = "immune"),
+               "data.frame or a spatstat ppp")
+})
+
 test_that("bkamp_Rcpp combines block z-statistics with weights n_i / p_i", {
   res <- suppressWarnings(bkamp_Rcpp(bk_pp, rvals = bk_rel, mark1 = "immune"))
 

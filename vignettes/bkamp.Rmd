@@ -28,6 +28,7 @@ If you haven't already, we'd suggest reading the KAMP vignette first (`vignette(
 A few things work differently from KAMP:
 
 - Blocks: `bkamp_block()` splits the image into rectangles that each have enough target and background cells. The blocks are found once and then reused at every radius.
+    - Combining blocks: in each block, the KAMP statistic is standardized by its KAMP variance to give a block-level z-statistic. These are then combined into a single z-statistic using weights proportional to n_i / p_i, where n_i is the number of cells in block i and p_i is the proportion of target cells in that block (`mark1`, or `mark1` and `mark2` combined for bivariate).
 - Radii: B-KAMP's `rvals` aren't in the units of the image. Each value gets multiplied by a block's shorter side, so in essence we're taking each block and calculating KAMP at a radius that's a proportion of that block's size (e.g. 0.1 = 10% of the block's shorter side). KAMP, on the other hand, uses absolute radii.
 - Output: you only get a z-statistic and p-value at each radius. So if your goal is to visualize K or KAMP curves at multiple radii, we recommend using `kamp()` instead
 
@@ -175,7 +176,7 @@ None of the p-values are small, so there isn't much evidence that cytotoxic and 
 
 If you want to change how the blocks are formed, `bkamp()` and `bkamp_block()` take a few extra arguments:
 
-- `n_min`: minimum number of cells of each type per block: target and background for univariate, or `mark1`, `mark2`, and background for bivariate. The default is the square root of each type's count in the full image.
+- `n_min`: minimum number of cells of each type per block: target and background for univariate, or `mark1`, `mark2`, and background for bivariate. By default, the threshold for each target type is the square root of its count in the full image, and the threshold for background cells is the smallest of the square-root counts across all cell types.
 - `split_max`: maximum number of points per cell in the starting grid. The default is the square root of the total number of points in the image.
 - `rho1`, `rho2`: how long and thin a block is allowed to be (longer side / shorter side) in the first and second search phases. The default for `rho1` is the window's aspect ratio, and the default for `rho2` is `Inf`.
 - `max_grid_dim`: maximum number of grid cells per side. The default is 100.

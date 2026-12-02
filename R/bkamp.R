@@ -9,11 +9,15 @@
 #' @note Blocks are identified once and reused at all radii. Undefined block
 #'   statistics give combined NA results; radius 0 is typically undefined.
 #'   
-#' @param ppp_obj A marked `ppp` with a rectangular observation window.
+#' @param df Either a marked `ppp` object with a rectangular observation window, or a
+#' data.frame with `x`/`y` columns and a marks column named by `mark_var`. A data.frame is
+#' turned into a `ppp` with a rectangular window from the range of `x` and `y`.
 #' @param univariate A logical value indicating whether to compute univariate KAMP (default is TRUE).
+#' @param mark_var Column name in `df` containing the marks. Required when `df` is a data.frame;
+#' ignored when `df` is already a `ppp` object.
 #' @param mark1 Variable used to mark the points in the point pattern object for the first type.
 #' @param mark2 Variable used to mark the points in the point pattern object for the second type (optional, only used if `univariate` is FALSE).
-#' @param split_max Maximum point count per initial grid cell. NULL uses `sqrt(n)`, where n denotes the total number of points in `ppp_obj`.
+#' @param split_max Maximum point count per initial grid cell. NULL uses `sqrt(n)`, where n denotes the total number of points in the supplied df or ppp obj.
 #' @param n_min Minimum target/background counts, or type1/type2/background counts.
 #'   NULL uses the paper's square-root thresholds based on full-pattern counts.
 #' @param rho1 Phase I bound on longer/shorter side ratio. NULL uses the full-window ratio.
@@ -46,14 +50,35 @@
 #'                          marks = img$immune)
 #'
 #' bkamp(pp, rvals = c(0.05, 0.1, 0.15), mark1 = "immune")
-bkamp <- function(ppp_obj, rvals = c(0, .05, .075, .1, .15, .2),
+bkamp <- function(df, rvals = c(0, .05, .075, .1, .15, .2),
                     univariate = TRUE, correction = "trans",
+                    mark_var = NULL,
                     mark1,
                     mark2 = NULL,
                     split_max = NULL, n_min = NULL, rho1 = NULL, rho2 = Inf,
                     max_grid_dim = 100L) {
   correction <- check_bkamp_inference(rvals, univariate, correction)
-  
+
+  # a data frame is turned into a ppp with a rectangular window, since the blocks are rectangles
+  if (inherits(df, "ppp")) {
+    ppp_obj <- df
+  } else if (is.data.frame(df)) {
+    if (is.null(mark_var) || mark_var == "") {
+      stop("mark_var must be supplied and cannot be NULL or empty.", call. = FALSE)
+    }
+    if (!all(c("x", "y") %in% colnames(df))) {
+      stop("Input dataframe must contain 'x' and 'y' columns.", call. = FALSE)
+    }
+    if (!mark_var %in% colnames(df)) {
+      stop(paste0("mark_var '", mark_var, "' not found in dataframe columns."), call. = FALSE)
+    }
+    ppp_obj <- spatstat.geom::ppp(df$x, df$y,
+                                  window = spatstat.geom::owin(range(df$x), range(df$y)),
+                                  marks = as.factor(df[[mark_var]]))
+  } else {
+    stop("Input must be either a data.frame or a spatstat ppp object.", call. = FALSE)
+  }
+
   blocks <- bkamp_block(ppp_obj = ppp_obj, univariate = univariate,
                          mark1 = mark1, mark2 = mark2, split_max = split_max,
                          n_min = n_min, rho1 = rho1, rho2 = rho2,
