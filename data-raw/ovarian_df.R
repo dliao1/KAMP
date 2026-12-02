@@ -63,13 +63,20 @@ ovarian_df <- as.data.frame(cbind(colData_df,
 rm(spe_ovarian, assays_slot, intensities_df, nucleus_intensities_df, membrane_intensities_df, colData_df, spatialCoords_df)
 
 
-ovarian_df = ovarian_df %>% filter(tissue_category == "Tumor")
-# 46 = high_k, 107 = low_k, 68 = patchy_k, 58 = patchy_k2
-sample_index = c(15, 5, 11, 8, 9, 46, 107, 68, 58)
-ids = unique(ovarian_df$sample_id)
+# keep both tumor and stroma
+sample_ids = c("030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3",
+               "030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3",
+               "030120 P9HuP6 TMA 1-B_Core[1,2,E]_[14347,37443].im3",
+               "030120 P9HuP6 TMA 1-B_Core[1,2,G]_[18538,37443].im3",
+               "030120 P9HuP6 TMA 1-B_Core[1,2,D]_[12188,37507].im3",
+               "030120 P9HuP6 TMA 1-B_Core[1,3,F]_[16569,39602].im3",
+               "030120 P9HuP6 TMA 1-B_Core[1,7,E]_[14474,48365].im3",
+               "030120 P9HuP6 TMA 1-B_Core[1,9,G]_[18855,52556].im3",
+               "030120 P9HuP6 TMA 1-A_Core[1,6,C]_[10353,49826].im3")
 
 ovarian_df = ovarian_df %>%
-  filter(sample_id %in% ids[sample_index]) %>%
+  filter(sample_id %in% sample_ids) %>%
+  arrange(match(sample_id, sample_ids)) %>%
   select(cell_id, sample_id, x, y, immune, phenotype)
 
 #marksvar = "immune"

@@ -32,7 +32,7 @@ The examples below use `ovarian_df`, a subset of 9 ovarian cancer images from th
 library(KAMP)
 
 ids <- unique(ovarian_df$sample_id)
-img <- ovarian_df[ovarian_df$sample_id == ids[4], ]
+img <- ovarian_df[ovarian_df$sample_id == ids[1], ]
 ```
 
 ## Univariate

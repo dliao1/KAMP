@@ -44,7 +44,7 @@ Compute GAMP Expectation
 \examples{
 # one image from the ovarian cancer data in the package
 ids <- unique(ovarian_df$sample_id)
-img <- ovarian_df[ovarian_df$sample_id == ids[4], ]
+img <- ovarian_df[ovarian_df$sample_id == ids[1], ]
 pp <- spatstat.geom::ppp(img$x, img$y,
                          window = spatstat.geom::owin(range(img$x), range(img$y)),
                          marks = img$immune)

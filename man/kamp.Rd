@@ -79,7 +79,7 @@ Computes KAMP expectation and variance
 \examples{
 # one image from the ovarian cancer data in the package
 ids <- unique(ovarian_df$sample_id)
-img <- ovarian_df[ovarian_df$sample_id == ids[4], ]
+img <- ovarian_df[ovarian_df$sample_id == ids[1], ]
 r_vals <- c(0, 25, 50, 75, 100)
 
 # univariate, marks column given by mark_var
