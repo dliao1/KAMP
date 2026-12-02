@@ -8,10 +8,11 @@ colocalization relative to random labeling.
 
 ``` r
 bkamp(
-  ppp_obj,
+  df,
   rvals = c(0, 0.05, 0.075, 0.1, 0.15, 0.2),
   univariate = TRUE,
   correction = "trans",
+  mark_var = NULL,
   mark1,
   mark2 = NULL,
   split_max = NULL,
@@ -24,9 +25,12 @@ bkamp(
 
 ## Arguments
 
-- ppp_obj:
+- df:
 
-  A marked `ppp` with a rectangular observation window.
+  Either a marked `ppp` object with a rectangular observation window, or
+  a data.frame with `x`/`y` columns and a marks column named by
+  `mark_var`. A data.frame is turned into a `ppp` with a rectangular
+  window from the range of `x` and `y`.
 
 - rvals:
 
@@ -42,6 +46,11 @@ bkamp(
 
   Type of edge correction. Defaults to translational.
 
+- mark_var:
+
+  Column name in `df` containing the marks. Required when `df` is a
+  data.frame; ignored when `df` is already a `ppp` object.
+
 - mark1:
 
   Variable used to mark the points in the point pattern object for the
@@ -55,7 +64,7 @@ bkamp(
 - split_max:
 
   Maximum point count per initial grid cell. NULL uses `sqrt(n)`, where
-  n denotes the total number of points in `ppp_obj`.
+  n denotes the total number of points in the supplied df or ppp obj.
 
 - n_min:
 

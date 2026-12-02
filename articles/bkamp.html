@@ -84,7 +84,16 @@ walk through how to run it.</p>
 <ul>
 <li>Blocks: <code><a href="../reference/bkamp_block.html">bkamp_block()</a></code> splits the image into rectangles
 that each have enough target and background cells. The blocks are found
-once and then reused at every radius.</li>
+once and then reused at every radius.
+<ul>
+<li>Combining blocks: in each block, the KAMP statistic is standardized
+by its KAMP variance to give a block-level z-statistic. These are then
+combined into a single z-statistic using weights proportional to n_i /
+p_i, where n_i is the number of cells in block i and p_i is the
+proportion of target cells in that block (<code>mark1</code>, or
+<code>mark1</code> and <code>mark2</code> combined for bivariate).</li>
+</ul>
+</li>
 <li>Radii: B-KAMP’s <code>rvals</code> aren’t in the units of the image.
 Each value gets multiplied by a block’s shorter side, so in essence
 we’re taking each block and calculating KAMP at a radius that’s a
@@ -295,6 +304,7 @@ rather than <code>immune</code>, so we need a new <code>ppp</code> with
 <span>                   univariate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>                   mark1 <span class="op">=</span> <span class="st">"cytotoxic t cell"</span>,</span>
 <span>                   mark2 <span class="op">=</span> <span class="st">"helper t cell"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;  <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■       </span>  80% |  ETA:  1s</span></span>
 <span><span class="va">biv_bkamp</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 3</span></span></span>
 <span><span class="co">#&gt;       r     z pvalue</span></span>
@@ -317,8 +327,10 @@ and <code><a href="../reference/bkamp_block.html">bkamp_block()</a></code> take 
 <li>
 <code>n_min</code>: minimum number of cells of each type per block:
 target and background for univariate, or <code>mark1</code>,
-<code>mark2</code>, and background for bivariate. The default is the
-square root of each type’s count in the full image.</li>
+<code>mark2</code>, and background for bivariate. By default, the
+threshold for each target type is the square root of its count in the
+full image, and the threshold for background cells is the smallest of
+the square-root counts across all cell types.</li>
 <li>
 <code>split_max</code>: maximum number of points per cell in the
 starting grid. The default is the square root of the total number of

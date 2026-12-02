@@ -23,6 +23,12 @@ A few things work differently from KAMP:
   splits the image into rectangles that each have enough target and
   background cells. The blocks are found once and then reused at every
   radius.
+  - Combining blocks: in each block, the KAMP statistic is standardized
+    by its KAMP variance to give a block-level z-statistic. These are
+    then combined into a single z-statistic using weights proportional
+    to n_i / p_i, where n_i is the number of cells in block i and p_i is
+    the proportion of target cells in that block (`mark1`, or `mark1`
+    and `mark2` combined for bivariate).
 - Radii: B-KAMP’s `rvals` aren’t in the units of the image. Each value
   gets multiplied by a block’s shorter side, so in essence we’re taking
   each block and calculating KAMP at a radius that’s a proportion of
@@ -254,6 +260,7 @@ biv_bkamp <- bkamp(pp_pheno,
                    univariate = FALSE,
                    mark1 = "cytotoxic t cell",
                    mark2 = "helper t cell")
+#>  ■■■■■■■■■■■■■■■■■■■■■■■■■         80% |  ETA:  1s
 biv_bkamp
 #> # A tibble: 5 × 3
 #>       r     z pvalue
@@ -278,8 +285,10 @@ take a few extra arguments:
 
 - `n_min`: minimum number of cells of each type per block: target and
   background for univariate, or `mark1`, `mark2`, and background for
-  bivariate. The default is the square root of each type’s count in the
-  full image.
+  bivariate. By default, the threshold for each target type is the
+  square root of its count in the full image, and the threshold for
+  background cells is the smallest of the square-root counts across all
+  cell types.
 - `split_max`: maximum number of points per cell in the starting grid.
   The default is the square root of the total number of points in the
   image.

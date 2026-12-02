@@ -170,20 +170,23 @@ for more.
 
 ## B-KAMP
 
-[`bkamp()`](https://dliao1.github.io/KAMP/reference/bkamp.md) gives a
-z-statistic and p-value for clustering without computing the KAMP
-variance on the whole image, which makes it much faster on large images.
-It takes a marked `ppp` object with a rectangular window. Its `rvals`
-are relative: each value is a fraction of each block’s shorter side
-(e.g. `0.1` = 10%).
+[`bkamp()`](https://dliao1.github.io/KAMP/reference/bkamp.md) splits a
+marked point pattern into disjoint rectangular blocks, computes the KAMP
+expectation and variance within each block, and combines the
+standardized block-level statistics into a single z-statistic and
+p-value for spatial clustering. Because the KAMP variance is only
+computed on the much smaller blocks rather than on the whole image,
+B-KAMP is much faster on large images. Like
+[`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md), it takes
+either a dataframe (with `mark_var`) or a marked `ppp` object with a
+rectangular window; a dataframe gets a rectangular window from the range
+of `x` and `y`. Its `rvals` are relative: each value is a fraction of
+each block’s shorter side (e.g. `0.1` = 10%).
 
 ``` r
 
-library(spatstat.geom)
-pp <- ppp(img$x, img$y, window = owin(range(img$x), range(img$y)),
-          marks = factor(img$immune))
-
-bkamp_univ <- bkamp(pp, rvals = c(0.05, 0.1, 0.15, 0.2, 0.25), mark1 = "immune")
+bkamp_univ <- bkamp(img, rvals = c(0.05, 0.1, 0.15, 0.2, 0.25),
+                    mark_var = "immune", mark1 = "immune")
 ```
 
 The output has one row per radius with `r`, `z` (the combined
