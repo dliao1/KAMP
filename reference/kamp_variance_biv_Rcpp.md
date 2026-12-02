@@ -92,7 +92,7 @@ Computes KAMP Variance for Bivariate Point Patterns
 ``` r
 # one image from the ovarian cancer data in the package
 ids <- unique(ovarian_df$sample_id)
-img <- ovarian_df[ovarian_df$sample_id == ids[4], ]
+img <- ovarian_df[ovarian_df$sample_id == ids[1], ]
 pp <- spatstat.geom::ppp(img$x, img$y,
                          window = spatstat.geom::owin(range(img$x), range(img$y)),
                          marks = img$phenotype)
@@ -100,10 +100,10 @@ pp <- spatstat.geom::ppp(img$x, img$y,
 kamp_variance_biv_Rcpp(pp, rvals = c(25, 50, 75, 100),
                        mark1 = "cytotoxic t cell", mark2 = "helper t cell")
 #> # A tibble: 4 × 7
-#>       r       k theo_csr kamp_csr    kamp      var pvalue
-#>   <dbl>   <dbl>    <dbl>    <dbl>   <dbl>    <dbl>  <dbl>
-#> 1    25  20628.    1963.    3541.  17087.   92171.      0
-#> 2    50  65542.    7854.   13628.  51913.  416484.      0
-#> 3    75 126400.   17671.   29464.  96936. 1136196.      0
-#> 4   100 194327.   31416.   50719. 143608. 2532450.      0
+#>       r      k theo_csr kamp_csr    kamp       var pvalue
+#>   <dbl>  <dbl>    <dbl>    <dbl>   <dbl>     <dbl>  <dbl>
+#> 1    25   675.    1963.    4487.  -3812.  1049148.  1.000
+#> 2    50  3861.    7854.   16728. -12867.  4498957.  1.000
+#> 3    75 12275.   17671.   35703. -23428. 11283643.  1.000
+#> 4   100 20138.   31416.   60499. -40361. 22321613.  1    
 ```

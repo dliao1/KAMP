@@ -111,16 +111,17 @@ statistics give combined NA results; radius 0 is typically undefined.
 ``` r
 # one image from the ovarian cancer data in the package
 ids <- unique(ovarian_df$sample_id)
-img <- ovarian_df[ovarian_df$sample_id == ids[4], ]
+img <- ovarian_df[ovarian_df$sample_id == ids[1], ]
 pp <- spatstat.geom::ppp(img$x, img$y,
                          window = spatstat.geom::owin(range(img$x), range(img$y)),
                          marks = img$immune)
 
 bkamp(pp, rvals = c(0.05, 0.1, 0.15), mark1 = "immune")
+#> Warning: 54 points remain in residual cells and are excluded from B-KAMP.
 #> # A tibble: 3 × 3
-#>       r     z    pvalue
-#>   <dbl> <dbl>     <dbl>
-#> 1  0.05  27.7 1.74e-169
-#> 2  0.1   36.5 3.25e-291
-#> 3  0.15  37.5 2.25e-308
+#>       r     z   pvalue
+#>   <dbl> <dbl>    <dbl>
+#> 1  0.05  7.90 1.39e-15
+#> 2  0.1   5.17 1.19e- 7
+#> 3  0.15  4.79 8.21e- 7
 ```

@@ -137,7 +137,7 @@ Computes KAMP expectation and variance
 ``` r
 # one image from the ovarian cancer data in the package
 ids <- unique(ovarian_df$sample_id)
-img <- ovarian_df[ovarian_df$sample_id == ids[4], ]
+img <- ovarian_df[ovarian_df$sample_id == ids[1], ]
 r_vals <- c(0, 25, 50, 75, 100)
 
 # univariate, marks column given by mark_var
@@ -147,35 +147,35 @@ kamp(img, rvals = r_vals, mark_var = "immune", mark1 = "immune")
 #>       r       k theo_csr kamp_csr   kamp
 #>   <dbl>   <dbl>    <dbl>    <dbl>  <dbl>
 #> 1     0      0        0        0      0 
-#> 2    25  14035.    1963.    2801. 11234.
-#> 3    50  43815.    7854.   10780. 33034.
-#> 4    75  82001.   17671.   23309. 58692.
-#> 5   100 126106.   31416.   40133. 85973.
+#> 2    25  26067.    1963.    3483. 22584.
+#> 3    50  71143.    7854.   12984. 58158.
+#> 4    75 102622.   17671.   27725. 74897.
+#> 5   100 125102.   31416.   47006. 78097.
 
 # with variance
 kamp(img, rvals = r_vals, mark_var = "immune", mark1 = "immune", variance = TRUE)
 #> We expect the dataframe to be a single point process. If you have multiple point processes, subset the dataframe by ID and please run KAMP separately for each process.
 #> # A tibble: 5 × 7
-#>       r       k theo_csr kamp_csr   kamp     var pvalue
-#>   <dbl>   <dbl>    <dbl>    <dbl>  <dbl>   <dbl>  <dbl>
-#> 1     0      0        0        0      0       0     NaN
-#> 2    25  14008.    1963.    2796. 11212.  10961.      0
-#> 3    50  43624.    7854.   10730. 32894.  62689.      0
-#> 4    75  81395.   17671.   23120. 58275. 214741.      0
-#> 5   100 124703.   31416.   39641. 85062. 562437.      0
+#>       r       k theo_csr kamp_csr   kamp      var      pvalue
+#>   <dbl>   <dbl>    <dbl>    <dbl>  <dbl>    <dbl>       <dbl>
+#> 1     0      0        0        0      0        0  NaN        
+#> 2    25  26026.    1963.    3477. 22549.  160280.   0        
+#> 3    50  70938.    7854.   12941. 57997.  814324.   0        
+#> 4    75 102145.   17671.   27550. 74595. 2363160.   0        
+#> 5   100 124276.   31416.   46532. 77743. 5188244.   1.27e-255
 
 # bivariate
 kamp(img, rvals = r_vals, univariate = FALSE, mark_var = "phenotype",
      mark1 = "cytotoxic t cell", mark2 = "helper t cell")
 #> We expect the dataframe to be a single point process. If you have multiple point processes, subset the dataframe by ID and please run KAMP separately for each process.
 #> # A tibble: 5 × 5
-#>       r       k theo_csr kamp_csr    kamp
-#>   <dbl>   <dbl>    <dbl>    <dbl>   <dbl>
-#> 1     0      0        0        0       0 
-#> 2    25  16318.    1963.    2801.  13517.
-#> 3    50  51845.    7854.   10780.  41064.
-#> 4    75 100003.   17671.   23309.  76694.
-#> 5   100 153760.   31416.   40133. 113626.
+#>       r      k theo_csr kamp_csr    kamp
+#>   <dbl>  <dbl>    <dbl>    <dbl>   <dbl>
+#> 1     0     0        0        0       0 
+#> 2    25   524.    1963.    3483.  -2959.
+#> 3    50  2997.    7854.   12984.  -9987.
+#> 4    75  9540.   17671.   27725. -18185.
+#> 5   100 15665.   31416.   47006. -31341.
 
 # KAMP-lite: randomly remove 30% of points first
 kamp(img, rvals = r_vals, mark_var = "immune", mark1 = "immune",
@@ -185,8 +185,8 @@ kamp(img, rvals = r_vals, mark_var = "immune", mark1 = "immune",
 #>       r       k theo_csr kamp_csr   kamp
 #>   <dbl>   <dbl>    <dbl>    <dbl>  <dbl>
 #> 1     0      0        0        0      0 
-#> 2    25  14916.    1963.    2809. 12107.
-#> 3    50  45966.    7854.   10885. 35081.
-#> 4    75  84001.   17671.   23594. 60407.
-#> 5   100 127497.   31416.   40569. 86927.
+#> 2    25  24205.    1963.    3500. 20705.
+#> 3    50  65842.    7854.   13024. 52817.
+#> 4    75  99527.   17671.   27738. 71789.
+#> 5   100 119349.   31416.   46846. 72503.
 ```

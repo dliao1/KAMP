@@ -151,16 +151,17 @@ range of the x and y coordinates as the window.</p>
 <span>                     rvals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.05</span>, <span class="fl">0.1</span>, <span class="fl">0.15</span>, <span class="fl">0.2</span>, <span class="fl">0.25</span><span class="op">)</span>,</span>
 <span>                     univariate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                     mark1 <span class="op">=</span> <span class="st">"immune"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: 54 points remain in residual cells and are excluded from B-KAMP.</span></span>
 <span><span class="va">quick_bkamp</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 3</span></span></span>
 <span><span class="co">#&gt;       r      z     pvalue</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>  0    <span style="color: #BB0000;">NaN</span>    <span style="color: #BB0000;">NaN</span>   <span style="color: #949494;"> </span>   </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>  0.05   6.84   3.87<span style="color: #949494;">e</span><span style="color: #BB0000;">-12</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>  0.1    6.09   5.65<span style="color: #949494;">e</span><span style="color: #BB0000;">-10</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>  0.15   4.45   4.39<span style="color: #949494;">e</span><span style="color: #BB0000;">- 6</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>  0.2    3.28   5.20<span style="color: #949494;">e</span><span style="color: #BB0000;">- 4</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>  0.25   3.76   8.34<span style="color: #949494;">e</span><span style="color: #BB0000;">- 5</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>  0.05   7.90   1.39<span style="color: #949494;">e</span><span style="color: #BB0000;">-15</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>  0.1    5.17   1.19<span style="color: #949494;">e</span><span style="color: #BB0000;">- 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>  0.15   4.79   8.21<span style="color: #949494;">e</span><span style="color: #BB0000;">- 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>  0.2    3.81   6.89<span style="color: #949494;">e</span><span style="color: #BB0000;">- 5</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>  0.25   2.47   6.85<span style="color: #949494;">e</span><span style="color: #BB0000;">- 3</span></span></span></code></pre></div>
 <p>The output has three columns: <code>r</code> is the relative radius,
 <code>z</code> is the combined z-statistic across blocks (bigger means
 more clustering than expected under the permutation null), and
@@ -180,8 +181,9 @@ outlines on top of the image (immune cells in red, background in
 grey).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">blocks</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bkamp_block.html">bkamp_block</a></span><span class="op">(</span><span class="va">pp</span>, univariate <span class="op">=</span> <span class="cn">TRUE</span>, mark1 <span class="op">=</span> <span class="st">"immune"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: 54 points remain in residual cells and are excluded from B-KAMP.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">blocks</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 14</span></span>
+<span><span class="co">#&gt; [1] 9</span></span>
 <span></span>
 <span><span class="co"># size and cell counts of each block</span></span>
 <span><span class="va">block_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://purrr.tidyverse.org/reference/map_dfr.html" class="external-link">map_dfr</a></span><span class="op">(</span><span class="va">blocks</span>, <span class="kw">function</span><span class="op">(</span><span class="va">b</span><span class="op">)</span> <span class="op">{</span></span>
@@ -210,23 +212,18 @@ grey).</p>
 <code class="sourceCode R"><span><span class="va">block_df</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>width <span class="op">=</span> <span class="va">xmax</span> <span class="op">-</span> <span class="va">xmin</span>, height <span class="op">=</span> <span class="va">ymax</span> <span class="op">-</span> <span class="va">ymin</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">n_cells</span>, <span class="va">n_immune</span>, <span class="va">width</span>, <span class="va">height</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 14 × 4</span></span></span>
-<span><span class="co">#&gt;    n_cells n_immune  width height</span></span>
-<span><span class="co">#&gt;      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span>     284       19  715.   181. </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span>     539       21   89.3 <span style="text-decoration: underline;">1</span>178. </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span>     299       20  179.   453. </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span>     240       19  447.   453. </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span>     289       22   89.3 <span style="text-decoration: underline;">1</span>178. </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span>     234       24   89.3 <span style="text-decoration: underline;">1</span>178. </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span>     383       27  179.   997. </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span>    <span style="text-decoration: underline;">1</span>151       34  447.   997. </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span>     427       19   89.3  997. </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span>     467       21 <span style="text-decoration: underline;">1</span>608.    90.6</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span>     445       19 <span style="text-decoration: underline;">1</span>608.    90.6</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span>    <span style="text-decoration: underline;">1</span>080       38 <span style="text-decoration: underline;">1</span>608.   272. </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span>    <span style="text-decoration: underline;">1</span>361       32  536.   725. </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span>     264       26   89.3  725.</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 9 × 4</span></span></span>
+<span><span class="co">#&gt;   n_cells n_immune width height</span></span>
+<span><span class="co">#&gt;     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>     364       35 303.    478.</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>     159       32  75.8   478.</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>     909       25 531.    558.</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>    <span style="text-decoration: underline;">1</span>208       26 455.    478.</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>    <span style="text-decoration: underline;">2</span>171       31 910.    638.</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>     576       21 379.    399.</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span>     829       40 607.    239.</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span>     439       48 607.    638.</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span>     745       31 455.    478.</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="z-statistics-and-p-values">Z-statistics and p-values<a class="anchor" aria-label="anchor" href="#z-statistics-and-p-values"></a>
@@ -236,16 +233,17 @@ grey).</p>
 <span>                    rvals <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.05</span>, <span class="fl">0.1</span>, <span class="fl">0.15</span>, <span class="fl">0.2</span>, <span class="fl">0.25</span><span class="op">)</span>,</span>
 <span>                    univariate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                    mark1 <span class="op">=</span> <span class="st">"immune"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: 54 points remain in residual cells and are excluded from B-KAMP.</span></span>
 <span><span class="va">univ_bkamp</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 3</span></span></span>
 <span><span class="co">#&gt;       r      z     pvalue</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>  0    <span style="color: #BB0000;">NaN</span>    <span style="color: #BB0000;">NaN</span>   <span style="color: #949494;"> </span>   </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>  0.05   6.84   3.87<span style="color: #949494;">e</span><span style="color: #BB0000;">-12</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>  0.1    6.09   5.65<span style="color: #949494;">e</span><span style="color: #BB0000;">-10</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>  0.15   4.45   4.39<span style="color: #949494;">e</span><span style="color: #BB0000;">- 6</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>  0.2    3.28   5.20<span style="color: #949494;">e</span><span style="color: #BB0000;">- 4</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>  0.25   3.76   8.34<span style="color: #949494;">e</span><span style="color: #BB0000;">- 5</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>  0.05   7.90   1.39<span style="color: #949494;">e</span><span style="color: #BB0000;">-15</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>  0.1    5.17   1.19<span style="color: #949494;">e</span><span style="color: #BB0000;">- 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>  0.15   4.79   8.21<span style="color: #949494;">e</span><span style="color: #BB0000;">- 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>  0.2    3.81   6.89<span style="color: #949494;">e</span><span style="color: #BB0000;">- 5</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>  0.25   2.47   6.85<span style="color: #949494;">e</span><span style="color: #BB0000;">- 3</span></span></span></code></pre></div>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">univ_bkamp</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="../reference/pipe.html">%&gt;%</a></span></span>
@@ -299,13 +297,13 @@ rather than <code>immune</code>, so we need a new <code>ppp</code> with
 <span>                   mark2 <span class="op">=</span> <span class="st">"helper t cell"</span><span class="op">)</span></span>
 <span><span class="va">biv_bkamp</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 5 × 3</span></span></span>
-<span><span class="co">#&gt;       r       z pvalue</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>  0.05  1.12    0.132</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>  0.1   0.603   0.273</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>  0.15 -<span style="color: #BB0000;">0.031</span><span style="color: #BB0000; text-decoration: underline;">2</span>  0.512</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>  0.2   0.111   0.456</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>  0.25 -<span style="color: #BB0000;">0.417</span>   0.662</span></span></code></pre></div>
+<span><span class="co">#&gt;       r     z pvalue</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>  0.05 -<span style="color: #BB0000;">1.97</span>  0.976</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>  0.1  -<span style="color: #BB0000;">3.09</span>  0.999</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>  0.15 -<span style="color: #BB0000;">2.50</span>  0.994</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>  0.2  -<span style="color: #BB0000;">2.88</span>  0.998</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>  0.25 -<span style="color: #BB0000;">2.03</span>  0.979</span></span></code></pre></div>
 <p>None of the p-values are small, so there isn’t much evidence that
 cytotoxic and helper T cells colocalize in this image. This lines up
 with the GAMP results.</p>
@@ -340,7 +338,7 @@ per block gives fewer, bigger blocks:</p>
 <code class="sourceCode R"><span><span class="va">big_blocks</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/bkamp_block.html">bkamp_block</a></span><span class="op">(</span><span class="va">pp</span>, univariate <span class="op">=</span> <span class="cn">TRUE</span>, mark1 <span class="op">=</span> <span class="st">"immune"</span>,</span>
 <span>                          n_min <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50</span>, <span class="fl">50</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">big_blocks</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 5</span></span>
+<span><span class="co">#&gt; [1] 4</span></span>
 <span></span>
 <span><span class="va">big_block_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://purrr.tidyverse.org/reference/map_dfr.html" class="external-link">map_dfr</a></span><span class="op">(</span><span class="va">big_blocks</span>, <span class="kw">function</span><span class="op">(</span><span class="va">b</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span>xmin <span class="op">=</span> <span class="va">b</span><span class="op">$</span><span class="va">window</span><span class="op">$</span><span class="va">xrange</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, xmax <span class="op">=</span> <span class="va">b</span><span class="op">$</span><span class="va">window</span><span class="op">$</span><span class="va">xrange</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,</span>
@@ -407,7 +405,7 @@ on <a href="https://github.com/dliao1/KAMP/issues" class="external-link">GitHub<
 <span><span class="co">#&gt; [13] tidyverse_2.0.0       KAMP_0.0.0.9000      </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
-<span><span class="co">#&gt;  [1] gtable_0.3.6           xfun_0.62              bslib_0.12.0          </span></span>
+<span><span class="co">#&gt;  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          </span></span>
 <span><span class="co">#&gt;  [4] spatstat.sparse_3.2-0  lattice_0.23-1         tzdb_0.5.0            </span></span>
 <span><span class="co">#&gt;  [7] vctrs_0.7.3            tools_4.6.2            spatstat.utils_3.2-6  </span></span>
 <span><span class="co">#&gt; [10] generics_0.1.4         goftest_1.2-3          pkgconfig_2.0.3       </span></span>

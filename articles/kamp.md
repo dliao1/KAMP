@@ -81,19 +81,19 @@ quick_kamp <- kamp(df = one_sample,
 #> We expect the dataframe to be a single point process. If you have multiple point processes, subset the dataframe by ID and please run KAMP separately for each process.
 quick_kamp
 #> # A tibble: 11 × 5
-#>        r      k theo_csr kamp_csr   kamp
-#>    <dbl>  <dbl>    <dbl>    <dbl>  <dbl>
-#>  1     0     0        0        0      0 
-#>  2    10  2338.     314.     521.  1817.
-#>  3    20  5855.    1257.    2108.  3747.
-#>  4    30 10460.    2827.    4527.  5933.
-#>  5    40 14735.    5027.    7727.  7008.
-#>  6    50 20228.    7854.   11713.  8515.
-#>  7    60 27485.   11310.   16472. 11013.
-#>  8    70 35859.   15394.   22039. 13820.
-#>  9    80 43814.   20106.   28302. 15511.
-#> 10    90 52296.   25447.   35277. 17019.
-#> 11   100 60732.   31416.   42914. 17818.
+#>        r       k theo_csr kamp_csr   kamp
+#>    <dbl>   <dbl>    <dbl>    <dbl>  <dbl>
+#>  1     0      0        0        0      0 
+#>  2    10   6096.     314.     556.  5540.
+#>  3    20  19006.    1257.    2261. 16744.
+#>  4    30  34522.    2827.    4940. 29582.
+#>  5    40  54205.    5027.    8509. 45696.
+#>  6    50  71143.    7854.   12984. 58158.
+#>  7    60  84991.   11310.   18266. 66724.
+#>  8    70  97152.   15394.   24373. 72778.
+#>  9    80 107249.   20106.   31252. 75997.
+#> 10    90 116043.   25447.   38797. 77247.
+#> 11   100 125102.   31416.   47006. 78097.
 ```
 
 `k` is the observed K for the “immune” cells at each radius `r`, and
@@ -121,19 +121,19 @@ and “other”
 data(ovarian_df)
 head(ovarian_df)
 #>   cell_id                                           sample_id       x       y
-#> 1       1 030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3 20592.9 34524.4
-#> 2       2 030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3 20859.3 34524.4
-#> 3       3 030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3 20591.4 34530.4
-#> 4       4 030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3 20744.7 34528.9
-#> 5       5 030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3 20419.8 34540.8
-#> 6       6 030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3 20741.7 34542.3
-#>       immune phenotype
-#> 1 background     other
-#> 2 background     other
-#> 3 background     tumor
-#> 4 background     tumor
-#> 5 background     other
-#> 6 background     tumor
+#> 1       1 030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3  9743.7 38222.9
+#> 2       2 030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3 10067.6 38243.2
+#> 3       3 030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3  9925.8 38262.6
+#> 4       4 030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3  9827.1 38263.1
+#> 5       5 030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3  9818.6 38267.0
+#> 6       6 030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3  9741.7 38278.0
+#>       immune     phenotype
+#> 1     immune helper t cell
+#> 2     immune helper t cell
+#> 3     immune helper t cell
+#> 4 background         tumor
+#> 5 background         tumor
+#> 6 background         tumor
 ```
 
 Throughout this vignette we’ll use the first image. Immune cells are in
@@ -240,19 +240,19 @@ univ_data <- ovarian_df %>% filter(sample_id == ids[1])
 mark_var <- "immune"
 head(univ_data)
 #>   cell_id                                           sample_id       x       y
-#> 1       1 030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3 20592.9 34524.4
-#> 2       2 030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3 20859.3 34524.4
-#> 3       3 030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3 20591.4 34530.4
-#> 4       4 030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3 20744.7 34528.9
-#> 5       5 030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3 20419.8 34540.8
-#> 6       6 030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3 20741.7 34542.3
-#>       immune phenotype
-#> 1 background     other
-#> 2 background     other
-#> 3 background     tumor
-#> 4 background     tumor
-#> 5 background     other
-#> 6 background     tumor
+#> 1       1 030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3  9743.7 38222.9
+#> 2       2 030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3 10067.6 38243.2
+#> 3       3 030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3  9925.8 38262.6
+#> 4       4 030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3  9827.1 38263.1
+#> 5       5 030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3  9818.6 38267.0
+#> 6       6 030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3  9741.7 38278.0
+#>       immune     phenotype
+#> 1     immune helper t cell
+#> 2     immune helper t cell
+#> 3     immune helper t cell
+#> 4 background         tumor
+#> 5 background         tumor
+#> 6 background         tumor
 ```
 
 #### Expectation
@@ -288,19 +288,19 @@ univ_kamp <- kamp(univ_data,
 
 univ_kamp
 #> # A tibble: 11 × 5
-#>        r      k theo_csr kamp_csr   kamp
-#>    <dbl>  <dbl>    <dbl>    <dbl>  <dbl>
-#>  1     0     0        0        0      0 
-#>  2    10  2338.     314.     521.  1817.
-#>  3    20  5855.    1257.    2108.  3747.
-#>  4    30 10460.    2827.    4527.  5933.
-#>  5    40 14735.    5027.    7727.  7008.
-#>  6    50 20228.    7854.   11713.  8515.
-#>  7    60 27485.   11310.   16472. 11013.
-#>  8    70 35859.   15394.   22039. 13820.
-#>  9    80 43814.   20106.   28302. 15511.
-#> 10    90 52296.   25447.   35277. 17019.
-#> 11   100 60732.   31416.   42914. 17818.
+#>        r       k theo_csr kamp_csr   kamp
+#>    <dbl>   <dbl>    <dbl>    <dbl>  <dbl>
+#>  1     0      0        0        0      0 
+#>  2    10   6096.     314.     556.  5540.
+#>  3    20  19006.    1257.    2261. 16744.
+#>  4    30  34522.    2827.    4940. 29582.
+#>  5    40  54205.    5027.    8509. 45696.
+#>  6    50  71143.    7854.   12984. 58158.
+#>  7    60  84991.   11310.   18266. 66724.
+#>  8    70  97152.   15394.   24373. 72778.
+#>  9    80 107249.   20106.   31252. 75997.
+#> 10    90 116043.   25447.   38797. 77247.
+#> 11   100 125102.   31416.   47006. 78097.
 ```
 
 We can visualize KAMP using `ggplot2`. Plotted here is the observed K
@@ -380,21 +380,22 @@ univ_kamp_var <- kamp(univ_data,
                       mark1 = "immune",
                       variance = TRUE)
 #> We expect the dataframe to be a single point process. If you have multiple point processes, subset the dataframe by ID and please run KAMP separately for each process.
+#>  ■■■■■■■■■■■■■■■■■■■■■■■■■■■■      91% |  ETA:  0s
 univ_kamp_var
 #> # A tibble: 11 × 7
-#>        r      k theo_csr kamp_csr   kamp      var     pvalue
-#>    <dbl>  <dbl>    <dbl>    <dbl>  <dbl>    <dbl>      <dbl>
-#>  1     0     0        0        0      0        0  NaN       
-#>  2    10  2337.     314.     522.  1815.   18654.   1.37e-40
-#>  3    20  5847.    1257.    2105.  3742.   79757.   2.23e-40
-#>  4    30 10435.    2827.    4515.  5920.  189378.   1.89e-42
-#>  5    40 14687.    5027.    7698.  6989.  364776.   2.87e-31
-#>  6    50 20139.    7854.   11654.  8485.  626577.   4.16e-27
-#>  7    60 27325.   11310.   16367. 10958. 1006029.   4.38e-28
-#>  8    70 35593.   15394.   21863. 13730. 1533400.   7.21e-29
-#>  9    80 43423.   20106.   28027. 15396. 2230285.   3.19e-25
-#> 10    90 51744.   25447.   34870. 16874. 3136488.   8.04e-22
-#> 11   100 59996.   31416.   42340. 17656. 4259010.   5.87e-18
+#>        r       k theo_csr kamp_csr   kamp      var      pvalue
+#>    <dbl>   <dbl>    <dbl>    <dbl>  <dbl>    <dbl>       <dbl>
+#>  1     0      0        0        0      0        0  NaN        
+#>  2    10   6088.     314.     556.  5532.   22683.   1.17e-295
+#>  3    20  18979.    1257.    2258. 16721.   98848.   0        
+#>  4    30  34461.    2827.    4931. 29530.  240141.   0        
+#>  5    40  54079.    5027.    8488. 45591.  469281.   0        
+#>  6    50  70938.    7854.   12941. 57997.  814324.   0        
+#>  7    60  84688.   11310.   18186. 66501. 1300737.   0        
+#>  8    70  96736.   15394.   24236. 72500. 1961872.   0        
+#>  9    80 106714.   20106.   31033. 75681. 2821233.   0        
+#> 10    90 115377.   25447.   38468. 76909. 3893846.   0        
+#> 11   100 124276.   31416.   46532. 77743. 5188244.   1.27e-255
 ```
 
 We can visualize the variance of the KAMP expectation using `ggplot2`:
@@ -437,19 +438,19 @@ mark_var <- "phenotype"
 
 head(biv_data)
 #>   cell_id                                           sample_id       x       y
-#> 1       1 030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3 20592.9 34524.4
-#> 2       2 030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3 20859.3 34524.4
-#> 3       3 030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3 20591.4 34530.4
-#> 4       4 030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3 20744.7 34528.9
-#> 5       5 030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3 20419.8 34540.8
-#> 6       6 030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3 20741.7 34542.3
-#>       immune phenotype
-#> 1 background     other
-#> 2 background     other
-#> 3 background     tumor
-#> 4 background     tumor
-#> 5 background     other
-#> 6 background     tumor
+#> 1       1 030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3  9743.7 38222.9
+#> 2       2 030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3 10067.6 38243.2
+#> 3       3 030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3  9925.8 38262.6
+#> 4       4 030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3  9827.1 38263.1
+#> 5       5 030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3  9818.6 38267.0
+#> 6       6 030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3  9741.7 38278.0
+#>       immune     phenotype
+#> 1     immune helper t cell
+#> 2     immune helper t cell
+#> 3     immune helper t cell
+#> 4 background         tumor
+#> 5 background         tumor
+#> 6 background         tumor
 ```
 
 Here’s the first image colored by the two cell types we’re comparing.
@@ -494,14 +495,14 @@ biv_kamp <- kamp(df = biv_data,
 #> We expect the dataframe to be a single point process. If you have multiple point processes, subset the dataframe by ID and please run KAMP separately for each process.
 head(biv_kamp)
 #> # A tibble: 6 × 5
-#>       r      k theo_csr kamp_csr  kamp
-#>   <dbl>  <dbl>    <dbl>    <dbl> <dbl>
-#> 1     0     0        0        0     0 
-#> 2    10   663.     314.     521.  142.
-#> 3    20  2667.    1257.    2108.  559.
-#> 4    30  7386.    2827.    4527. 2859.
-#> 5    40  8745.    5027.    7727. 1017.
-#> 6    50 13191.    7854.   11713. 1478.
+#>       r     k theo_csr kamp_csr   kamp
+#>   <dbl> <dbl>    <dbl>    <dbl>  <dbl>
+#> 1     0    0        0        0      0 
+#> 2    10    0      314.     556.  -556.
+#> 3    20  173.    1257.    2261. -2088.
+#> 4    30 1752.    2827.    4940. -3188.
+#> 5    40 2460.    5027.    8509. -6049.
+#> 6    50 2997.    7854.   12984. -9987.
 ```
 
 ``` r
@@ -533,14 +534,14 @@ biv_kamp_var <- kamp(df = biv_data,
 #> We expect the dataframe to be a single point process. If you have multiple point processes, subset the dataframe by ID and please run KAMP separately for each process.
 head(biv_kamp_var)
 #> # A tibble: 6 × 7
-#>       r      k theo_csr kamp_csr  kamp      var   pvalue
-#>   <dbl>  <dbl>    <dbl>    <dbl> <dbl>    <dbl>    <dbl>
-#> 1     0     0        0        0     0        0  NaN     
-#> 2    10   663.     314.     522.  140.  172784.   0.368 
-#> 3    20  2663.    1257.    2105.  558.  714201.   0.254 
-#> 4    30  7361.    2827.    4515. 2846. 1601329.   0.0123
-#> 5    40  8712.    5027.    7698. 1014. 2886001.   0.275 
-#> 6    50 13126.    7854.   11654. 1472. 4643398.   0.247
+#>       r     k theo_csr kamp_csr   kamp      var  pvalue
+#>   <dbl> <dbl>    <dbl>    <dbl>  <dbl>    <dbl>   <dbl>
+#> 1     0    0        0        0      0        0  NaN    
+#> 2    10    0      314.     556.  -556.   95855.   0.964
+#> 3    20  173.    1257.    2258. -2085.  400533.   1.000
+#> 4    30 1747.    2827.    4931. -3184.  914289.   1.000
+#> 5    40 2453.    5027.    8488. -6035. 1663344.   1.000
+#> 6    50 2987.    7854.   12941. -9954. 2692627.   1.000
 ```
 
 ``` r
@@ -587,19 +588,19 @@ univ_kamp_lite <- kamp(df = univ_data,
 #> We expect the dataframe to be a single point process. If you have multiple point processes, subset the dataframe by ID and please run KAMP separately for each process.
 univ_kamp_lite
 #> # A tibble: 11 × 5
-#>        r      k theo_csr kamp_csr   kamp
-#>    <dbl>  <dbl>    <dbl>    <dbl>  <dbl>
-#>  1     0     0        0        0      0 
-#>  2    10  2162.     314.     524.  1638.
-#>  3    20  5468.    1257.    2118.  3350.
-#>  4    30  9179.    2827.    4499.  4680.
-#>  5    40 13995.    5027.    7664.  6331.
-#>  6    50 19611.    7854.   11600.  8011.
-#>  7    60 26824.   11310.   16325. 10499.
-#>  8    70 35349.   15394.   21893. 13456.
-#>  9    80 43318.   20106.   28137. 15181.
-#> 10    90 51432.   25447.   35125. 16307.
-#> 11   100 59610.   31416.   42752. 16858.
+#>        r       k theo_csr kamp_csr   kamp
+#>    <dbl>   <dbl>    <dbl>    <dbl>  <dbl>
+#>  1     0      0        0        0      0 
+#>  2    10   5971.     314.     564.  5407.
+#>  3    20  18015.    1257.    2282. 15733.
+#>  4    30  32766.    2827.    4973. 27793.
+#>  5    40  51866.    5027.    8580. 43286.
+#>  6    50  68811.    7854.   13089. 55722.
+#>  7    60  83152.   11310.   18432. 64720.
+#>  8    70  94760.   15394.   24593. 70167.
+#>  9    80 104749.   20106.   31576. 73173.
+#> 10    90 115169.   25447.   39201. 75968.
+#> 11   100 124007.   31416.   47508. 76500.
 ```
 
 ``` r
@@ -634,19 +635,19 @@ univ_kamp_lite_var <- kamp(df = univ_data,
 #> Variance calculation with KAMP lite is not recommended. Variance will still be computed, but interpret with caution.
 univ_kamp_lite_var
 #> # A tibble: 11 × 7
-#>        r      k theo_csr kamp_csr   kamp      var     pvalue
-#>    <dbl>  <dbl>    <dbl>    <dbl>  <dbl>    <dbl>      <dbl>
-#>  1     0     0        0        0      0        0  NaN       
-#>  2    10  1963.     314.     530.  1433.   41397.   9.45e-13
-#>  3    20  6070.    1257.    2108.  3961.  171792.   6.01e-22
-#>  4    30 11157.    2827.    4526.  6630.  397368.   3.56e-26
-#>  5    40 16355.    5027.    7716.  8639.  738918.   4.57e-24
-#>  6    50 20857.    7854.   11676.  9181. 1226994.   5.74e-17
-#>  7    60 27564.   11310.   16356. 11208. 1903377.   2.26e-16
-#>  8    70 35531.   15394.   21849. 13683. 2823443.   1.93e-16
-#>  9    80 42889.   20106.   28007. 14882. 3990433.   4.67e-14
-#> 10    90 51187.   25447.   34869. 16319. 5484783.   1.61e-12
-#> 11   100 59364.   31416.   42392. 16973. 7342327.   1.88e-10
+#>        r       k theo_csr kamp_csr   kamp      var      pvalue
+#>    <dbl>   <dbl>    <dbl>    <dbl>  <dbl>    <dbl>       <dbl>
+#>  1     0      0        0        0      0        0  NaN        
+#>  2    10   6476.     314.     557.  5919.   43857.   5.10e-176
+#>  3    20  17937.    1257.    2262. 15676.  188345.   5.51e-286
+#>  4    30  32382.    2827.    4935. 27447.  445714.   0        
+#>  5    40  51708.    5027.    8495. 43213.  847935.   0        
+#>  6    50  68584.    7854.   12950. 55635. 1430712.   0        
+#>  7    60  83026.   11310.   18197. 64829. 2231758.   0        
+#>  8    70  94263.   15394.   24249. 70014. 3285508.   0        
+#>  9    80 103244.   20106.   31059. 72185. 4634499.   8.53e-247
+#> 10    90 110362.   25447.   38510. 71852. 6294793.   1.12e-180
+#> 11   100 119467.   31416.   46535. 72933. 8267206.   3.03e-142
 ```
 
 ### Bivariate
@@ -663,19 +664,19 @@ mark_var <- "phenotype"
 
 head(biv_data)
 #>   cell_id                                           sample_id       x       y
-#> 1       1 030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3 20592.9 34524.4
-#> 2       2 030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3 20859.3 34524.4
-#> 3       3 030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3 20591.4 34530.4
-#> 4       4 030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3 20744.7 34528.9
-#> 5       5 030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3 20419.8 34540.8
-#> 6       6 030120 P9HuP6 TMA 1-B_Core[1,1,H]_[20633,35348].im3 20741.7 34542.3
-#>       immune phenotype
-#> 1 background     other
-#> 2 background     other
-#> 3 background     tumor
-#> 4 background     tumor
-#> 5 background     other
-#> 6 background     tumor
+#> 1       1 030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3  9743.7 38222.9
+#> 2       2 030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3 10067.6 38243.2
+#> 3       3 030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3  9925.8 38262.6
+#> 4       4 030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3  9827.1 38263.1
+#> 5       5 030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3  9818.6 38267.0
+#> 6       6 030120 P9HuP6 TMA 1-A_Core[1,1,C]_[10162,38841].im3  9741.7 38278.0
+#>       immune     phenotype
+#> 1     immune helper t cell
+#> 2     immune helper t cell
+#> 3     immune helper t cell
+#> 4 background         tumor
+#> 5 background         tumor
+#> 6 background         tumor
 ```
 
 #### Expectation
@@ -693,14 +694,14 @@ biv_kamp_lite <- kamp(df = biv_data,
 #> We expect the dataframe to be a single point process. If you have multiple point processes, subset the dataframe by ID and please run KAMP separately for each process.
 head(biv_kamp_lite)
 #> # A tibble: 6 × 5
-#>       r      k theo_csr kamp_csr  kamp
-#>   <dbl>  <dbl>    <dbl>    <dbl> <dbl>
-#> 1     0     0        0        0     0 
-#> 2    10   759.     314.     528.  231.
-#> 3    20  3830.    1257.    2115. 1715.
-#> 4    30 10028.    2827.    4543. 5484.
-#> 5    40 10028.    5027.    7720. 2308.
-#> 6    50 13948.    7854.   11725. 2223.
+#>       r     k theo_csr kamp_csr   kamp
+#>   <dbl> <dbl>    <dbl>    <dbl>  <dbl>
+#> 1     0    0        0        0      0 
+#> 2    10    0      314.     542.  -542.
+#> 3    20  380.    1257.    2236. -1857.
+#> 4    30 1148.    2827.    4910. -3763.
+#> 5    40 2312.    5027.    8456. -6144.
+#> 6    50 3097.    7854.   12917. -9820.
 ```
 
 ``` r
@@ -736,14 +737,14 @@ biv_kamp_lite_var <- kamp(df = biv_data,
 #> Variance calculation with KAMP lite is not recommended. Variance will still be computed, but interpret with caution.
 head(biv_kamp_lite_var)
 #> # A tibble: 6 × 7
-#>       r      k theo_csr kamp_csr   kamp      var  pvalue
-#>   <dbl>  <dbl>    <dbl>    <dbl>  <dbl>    <dbl>   <dbl>
-#> 1     0     0        0        0     0         0  NaN    
-#> 2    10     0      314.     524. -524.   365704.   0.807
-#> 3    20  2102.    1257.    2135.  -32.5 1519302.   0.511
-#> 4    30  6337.    2827.    4597. 1740.  3382062.   0.172
-#> 5    40  7760.    5027.    7801.  -41.3 5969226.   0.507
-#> 6    50 14199.    7854.   11803. 2397.  9457495.   0.218
+#>       r     k theo_csr kamp_csr    kamp      var  pvalue
+#>   <dbl> <dbl>    <dbl>    <dbl>   <dbl>    <dbl>   <dbl>
+#> 1     0    0        0        0       0        0  NaN    
+#> 2    10    0      314.     544.   -544.  195043.   0.891
+#> 3    20  360.    1257.    2243.  -1883.  820407.   0.981
+#> 4    30  360.    2827.    4911.  -4551. 1851643.   1.000
+#> 5    40 1094.    5027.    8473.  -7379. 3318124.   1.000
+#> 6    50 1833.    7854.   12872. -11039. 5265122.   1.000
 ```
 
 ``` r
@@ -817,7 +818,7 @@ sessionInfo()
 #> [13] ggplot2_4.0.4         tidyverse_2.0.0       KAMP_0.0.0.9000      
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] gtable_0.3.6           xfun_0.62              bslib_0.12.0          
+#>  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          
 #>  [4] spatstat.sparse_3.2-0  lattice_0.23-1         tzdb_0.5.0            
 #>  [7] vctrs_0.7.3            tools_4.6.2            spatstat.utils_3.2-6  
 #> [10] generics_0.1.4         goftest_1.2-3          pkgconfig_2.0.3       

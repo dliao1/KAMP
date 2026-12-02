@@ -133,31 +133,31 @@ Computes GAMP expectation and variance
 ``` r
 # one image from the ovarian cancer data in the package
 ids <- unique(ovarian_df$sample_id)
-img <- ovarian_df[ovarian_df$sample_id == ids[4], ]
+img <- ovarian_df[ovarian_df$sample_id == ids[1], ]
 r_vals <- c(0, 10, 20, 30, 40)
 
 # univariate with variance
 gamp(img, rvals = r_vals, mark_var = "immune", mark1 = "immune", variance = TRUE)
 #> We expect the dataframe to be a single point process. If you have multiple point processes, subset the dataframe by ID and please run KAMP separately for each process.
 #> # A tibble: 5 × 7
-#>       r     g theo_csr gamp_csr    gamp       var    pvalue
-#>   <dbl> <dbl>    <dbl>    <dbl>   <dbl>     <dbl>     <dbl>
-#> 1     0 0        0        0      0      0         1   e+  0
-#> 2    10 0.668    0.150    0.150  0.517  0.000219  2.47e-267
-#> 3    20 0.869    0.478    0.594  0.275  0.000298  1.65e- 57
-#> 4    30 0.920    0.768    0.854  0.0656 0.000120  1.11e-  9
-#> 5    40 0.943    0.926    0.954 -0.0108 0.0000391 9.58e-  1
+#>       r     g theo_csr gamp_csr  gamp      var   pvalue
+#>   <dbl> <dbl>    <dbl>    <dbl> <dbl>    <dbl>    <dbl>
+#> 1     0 0       0        0      0     0        1   e+ 0
+#> 2    10 0.481   0.0522   0.0899 0.391 0.000540 7.37e-64
+#> 3    20 0.713   0.193    0.311  0.401 0.00124  2.15e-30
+#> 4    30 0.806   0.383    0.544  0.263 0.00120  1.80e-14
+#> 5    40 0.862   0.576    0.722  0.139 0.000817 5.69e- 7
 
 # bivariate
 gamp(img, rvals = r_vals, univariate = FALSE, mark_var = "phenotype",
      mark1 = "cytotoxic t cell", mark2 = "helper t cell")
 #> We expect the dataframe to be a single point process. If you have multiple point processes, subset the dataframe by ID and please run KAMP separately for each process.
 #> # A tibble: 5 × 5
-#>       r     g theo_csr gamp_csr    gamp
-#>   <dbl> <dbl>    <dbl>    <dbl>   <dbl>
-#> 1     0 0       0        0      0      
-#> 2    10 0.392   0.0564   0.0569 0.335  
-#> 3    20 0.582   0.207    0.276  0.306  
-#> 4    30 0.667   0.407    0.511  0.156  
-#> 5    40 0.711   0.605    0.705  0.00543
+#>       r      g theo_csr gamp_csr    gamp
+#>   <dbl>  <dbl>    <dbl>    <dbl>   <dbl>
+#> 1     0 0        0        0       0     
+#> 2    10 0        0.0255   0.0444 -0.0444
+#> 3    20 0.0141   0.0980   0.166  -0.152 
+#> 4    30 0.127    0.207    0.323  -0.196 
+#> 5    40 0.169    0.338    0.480  -0.311 
 ```

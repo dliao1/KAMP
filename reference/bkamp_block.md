@@ -81,12 +81,13 @@ original marks. Unassigned points are excluded with a warning.
 ``` r
 # one image from the ovarian cancer data in the package
 ids <- unique(ovarian_df$sample_id)
-img <- ovarian_df[ovarian_df$sample_id == ids[4], ]
+img <- ovarian_df[ovarian_df$sample_id == ids[1], ]
 pp <- spatstat.geom::ppp(img$x, img$y,
                          window = spatstat.geom::owin(range(img$x), range(img$y)),
                          marks = img$immune)
 
 blocks <- bkamp_block(pp, mark1 = "immune")
+#> Warning: 54 points remain in residual cells and are excluded from B-KAMP.
 length(blocks)
-#> [1] 21
+#> [1] 9
 ```

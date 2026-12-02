@@ -72,7 +72,7 @@ Coordinates are in microns, and each cell has an `immune` mark
 library(KAMP)
 
 ids <- unique(ovarian_df$sample_id)
-img <- ovarian_df[ovarian_df$sample_id == ids[4], ]
+img <- ovarian_df[ovarian_df$sample_id == ids[1], ]
 ```
 
 ## Univariate

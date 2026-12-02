@@ -80,7 +80,7 @@ Computes GAMP Expectation for Bivariate Point Patterns
 ``` r
 # one image from the ovarian cancer data in the package
 ids <- unique(ovarian_df$sample_id)
-img <- ovarian_df[ovarian_df$sample_id == ids[4], ]
+img <- ovarian_df[ovarian_df$sample_id == ids[1], ]
 pp <- spatstat.geom::ppp(img$x, img$y,
                          window = spatstat.geom::owin(range(img$x), range(img$y)),
                          marks = img$phenotype)
@@ -88,11 +88,11 @@ pp <- spatstat.geom::ppp(img$x, img$y,
 gamp_expectation_biv(pp, rvals = c(0, 10, 20, 30, 40),
                      mark1 = "cytotoxic t cell", mark2 = "helper t cell")
 #> # A tibble: 5 × 5
-#>       r     g theo_csr gamp_csr    gamp
-#>   <dbl> <dbl>    <dbl>    <dbl>   <dbl>
-#> 1     0 0       0        0      0      
-#> 2    10 0.392   0.0449   0.0569 0.335  
-#> 3    20 0.582   0.168    0.276  0.306  
-#> 4    30 0.667   0.339    0.511  0.156  
-#> 5    40 0.711   0.520    0.705  0.00543
+#>       r      g theo_csr gamp_csr    gamp
+#>   <dbl>  <dbl>    <dbl>    <dbl>   <dbl>
+#> 1     0 0        0        0       0     
+#> 2    10 0        0.0198   0.0444 -0.0444
+#> 3    20 0.0141   0.0769   0.166  -0.152 
+#> 4    30 0.127    0.165    0.323  -0.196 
+#> 5    40 0.169    0.274    0.480  -0.311 
 ```

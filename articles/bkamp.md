@@ -90,16 +90,17 @@ quick_bkamp <- bkamp(pp,
                      rvals = c(0, 0.05, 0.1, 0.15, 0.2, 0.25),
                      univariate = TRUE,
                      mark1 = "immune")
+#> Warning: 54 points remain in residual cells and are excluded from B-KAMP.
 quick_bkamp
 #> # A tibble: 6 × 3
 #>       r      z     pvalue
 #>   <dbl>  <dbl>      <dbl>
 #> 1  0    NaN    NaN       
-#> 2  0.05   6.84   3.87e-12
-#> 3  0.1    6.09   5.65e-10
-#> 4  0.15   4.45   4.39e- 6
-#> 5  0.2    3.28   5.20e- 4
-#> 6  0.25   3.76   8.34e- 5
+#> 2  0.05   7.90   1.39e-15
+#> 3  0.1    5.17   1.19e- 7
+#> 4  0.15   4.79   8.21e- 7
+#> 5  0.2    3.81   6.89e- 5
+#> 6  0.25   2.47   6.85e- 3
 ```
 
 The output has three columns: `r` is the relative radius, `z` is the
@@ -120,8 +121,9 @@ red, background in grey).
 ``` r
 
 blocks <- bkamp_block(pp, univariate = TRUE, mark1 = "immune")
+#> Warning: 54 points remain in residual cells and are excluded from B-KAMP.
 length(blocks)
-#> [1] 14
+#> [1] 9
 
 # size and cell counts of each block
 block_df <- map_dfr(blocks, function(b) {
@@ -158,23 +160,18 @@ And here’s how many cells are in each block and how big it is:
 block_df %>%
   mutate(width = xmax - xmin, height = ymax - ymin) %>%
   select(n_cells, n_immune, width, height)
-#> # A tibble: 14 × 4
-#>    n_cells n_immune  width height
-#>      <int>    <int>  <dbl>  <dbl>
-#>  1     284       19  715.   181. 
-#>  2     539       21   89.3 1178. 
-#>  3     299       20  179.   453. 
-#>  4     240       19  447.   453. 
-#>  5     289       22   89.3 1178. 
-#>  6     234       24   89.3 1178. 
-#>  7     383       27  179.   997. 
-#>  8    1151       34  447.   997. 
-#>  9     427       19   89.3  997. 
-#> 10     467       21 1608.    90.6
-#> 11     445       19 1608.    90.6
-#> 12    1080       38 1608.   272. 
-#> 13    1361       32  536.   725. 
-#> 14     264       26   89.3  725.
+#> # A tibble: 9 × 4
+#>   n_cells n_immune width height
+#>     <int>    <int> <dbl>  <dbl>
+#> 1     364       35 303.    478.
+#> 2     159       32  75.8   478.
+#> 3     909       25 531.    558.
+#> 4    1208       26 455.    478.
+#> 5    2171       31 910.    638.
+#> 6     576       21 379.    399.
+#> 7     829       40 607.    239.
+#> 8     439       48 607.    638.
+#> 9     745       31 455.    478.
 ```
 
 ### Z-statistics and p-values
@@ -185,16 +182,17 @@ univ_bkamp <- bkamp(pp,
                     rvals = c(0, 0.05, 0.1, 0.15, 0.2, 0.25),
                     univariate = TRUE,
                     mark1 = "immune")
+#> Warning: 54 points remain in residual cells and are excluded from B-KAMP.
 univ_bkamp
 #> # A tibble: 6 × 3
 #>       r      z     pvalue
 #>   <dbl>  <dbl>      <dbl>
 #> 1  0    NaN    NaN       
-#> 2  0.05   6.84   3.87e-12
-#> 3  0.1    6.09   5.65e-10
-#> 4  0.15   4.45   4.39e- 6
-#> 5  0.2    3.28   5.20e- 4
-#> 6  0.25   3.76   8.34e- 5
+#> 2  0.05   7.90   1.39e-15
+#> 3  0.1    5.17   1.19e- 7
+#> 4  0.15   4.79   8.21e- 7
+#> 5  0.2    3.81   6.89e- 5
+#> 6  0.25   2.47   6.85e- 3
 ```
 
 ``` r
@@ -258,13 +256,13 @@ biv_bkamp <- bkamp(pp_pheno,
                    mark2 = "helper t cell")
 biv_bkamp
 #> # A tibble: 5 × 3
-#>       r       z pvalue
-#>   <dbl>   <dbl>  <dbl>
-#> 1  0.05  1.12    0.132
-#> 2  0.1   0.603   0.273
-#> 3  0.15 -0.0312  0.512
-#> 4  0.2   0.111   0.456
-#> 5  0.25 -0.417   0.662
+#>       r     z pvalue
+#>   <dbl> <dbl>  <dbl>
+#> 1  0.05 -1.97  0.976
+#> 2  0.1  -3.09  0.999
+#> 3  0.15 -2.50  0.994
+#> 4  0.2  -2.88  0.998
+#> 5  0.25 -2.03  0.979
 ```
 
 None of the p-values are small, so there isn’t much evidence that
@@ -300,7 +298,7 @@ block gives fewer, bigger blocks:
 big_blocks <- bkamp_block(pp, univariate = TRUE, mark1 = "immune",
                           n_min = c(50, 50))
 length(big_blocks)
-#> [1] 5
+#> [1] 4
 
 big_block_df <- map_dfr(big_blocks, function(b) {
   tibble(xmin = b$window$xrange[1], xmax = b$window$xrange[2],
@@ -376,7 +374,7 @@ sessionInfo()
 #> [13] tidyverse_2.0.0       KAMP_0.0.0.9000      
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] gtable_0.3.6           xfun_0.62              bslib_0.12.0          
+#>  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          
 #>  [4] spatstat.sparse_3.2-0  lattice_0.23-1         tzdb_0.5.0            
 #>  [7] vctrs_0.7.3            tools_4.6.2            spatstat.utils_3.2-6  
 #> [10] generics_0.1.4         goftest_1.2-3          pkgconfig_2.0.3       

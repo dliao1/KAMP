@@ -88,7 +88,7 @@ Computes GAMP Variance for Bivariate Point Patterns
 ``` r
 # one image from the ovarian cancer data in the package
 ids <- unique(ovarian_df$sample_id)
-img <- ovarian_df[ovarian_df$sample_id == ids[4], ]
+img <- ovarian_df[ovarian_df$sample_id == ids[1], ]
 pp <- spatstat.geom::ppp(img$x, img$y,
                          window = spatstat.geom::owin(range(img$x), range(img$y)),
                          marks = img$phenotype)
@@ -96,10 +96,10 @@ pp <- spatstat.geom::ppp(img$x, img$y,
 gamp_variance_biv(pp, rvals = c(10, 20, 30, 40),
                   mark1 = "cytotoxic t cell", mark2 = "helper t cell")
 #> # A tibble: 4 × 7
-#>       r     g theo_csr gamp_csr    gamp      var    pvalue
-#>   <dbl> <dbl>    <dbl>    <dbl>   <dbl>    <dbl>     <dbl>
-#> 1    10 0.392   0.0449   0.0569 0.335   0.000196 1.08e-126
-#> 2    20 0.582   0.168    0.276  0.306   0.000739 1.12e- 29
-#> 3    30 0.667   0.339    0.511  0.156   0.000976 3.20e-  7
-#> 4    40 0.711   0.520    0.705  0.00543 0.000886 4.28e-  1
+#>       r      g theo_csr gamp_csr    gamp      var pvalue
+#>   <dbl>  <dbl>    <dbl>    <dbl>   <dbl>    <dbl>  <dbl>
+#> 1    10 0        0.0198   0.0444 -0.0444 0.000598  0.965
+#> 2    20 0.0141   0.0769   0.166  -0.152  0.00197   1.000
+#> 3    30 0.127    0.165    0.323  -0.196  0.00317   1.000
+#> 4    40 0.169    0.274    0.480  -0.311  0.00372   1.000
 ```

@@ -80,17 +80,17 @@ GAMP Variance
 ``` r
 # one image from the ovarian cancer data in the package
 ids <- unique(ovarian_df$sample_id)
-img <- ovarian_df[ovarian_df$sample_id == ids[4], ]
+img <- ovarian_df[ovarian_df$sample_id == ids[1], ]
 pp <- spatstat.geom::ppp(img$x, img$y,
                          window = spatstat.geom::owin(range(img$x), range(img$y)),
                          marks = img$immune)
 
 gamp_variance(pp, rvals = c(10, 20, 30, 40), mark1 = "immune")
 #> # A tibble: 4 × 7
-#>       r     g theo_csr gamp_csr    gamp       var    pvalue
-#>   <dbl> <dbl>    <dbl>    <dbl>   <dbl>     <dbl>     <dbl>
-#> 1    10 0.668    0.121    0.150  0.517  0.000219  2.47e-267
-#> 2    20 0.869    0.402    0.594  0.275  0.000298  1.65e- 57
-#> 3    30 0.920    0.685    0.854  0.0656 0.000120  1.11e-  9
-#> 4    40 0.943    0.872    0.954 -0.0108 0.0000391 9.58e-  1
+#>       r     g theo_csr gamp_csr  gamp      var   pvalue
+#>   <dbl> <dbl>    <dbl>    <dbl> <dbl>    <dbl>    <dbl>
+#> 1    10 0.481   0.0407   0.0899 0.391 0.000540 7.37e-64
+#> 2    20 0.713   0.153    0.311  0.401 0.00124  2.15e-30
+#> 3    30 0.806   0.312    0.544  0.263 0.00120  1.80e-14
+#> 4    40 0.862   0.486    0.722  0.139 0.000817 5.69e- 7
 ```

@@ -80,7 +80,7 @@ Compute KAMP Expectation
 ``` r
 # one image from the ovarian cancer data in the package
 ids <- unique(ovarian_df$sample_id)
-img <- ovarian_df[ovarian_df$sample_id == ids[4], ]
+img <- ovarian_df[ovarian_df$sample_id == ids[1], ]
 pp <- spatstat.geom::ppp(img$x, img$y,
                          window = spatstat.geom::owin(range(img$x), range(img$y)),
                          marks = img$immune)
@@ -90,8 +90,8 @@ kamp_expectation(pp, rvals = c(0, 25, 50, 75, 100), mark1 = "immune")
 #>       r       k theo_csr kamp_csr    kamp
 #>   <dbl>   <dbl>    <dbl>    <dbl>   <dbl>
 #> 1     0      0        0        0       0 
-#> 2    25  17741.    1963.    3541.  14201.
-#> 3    50  55390.    7854.   13628.  41762.
-#> 4    75 103658.   17671.   29464.  74194.
-#> 5   100 159382.   31416.   50719. 108663.
+#> 2    25  33582.    1963.    4487.  29096.
+#> 3    50  91649.    7854.   16728.  74921.
+#> 4    75 132158.   17671.   35703.  96455.
+#> 5   100 161092.   31416.   60499. 100592.
 ```
