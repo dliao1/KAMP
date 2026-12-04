@@ -67,6 +67,7 @@ quick_kamp
 The `ovarian_df` dataset is a small dataframe that contains a snapshot of 9 images of ovarian cancer cells from the `HumanOvarianCancerVP()` dataset in the `VectraPolarisData` package. 
 
 The format of the `ovarian_df` dataset is as follows:
+
 - `sample_id`: Unique identifier for each image
   - Each image has multiple cells, so you will see multiple rows for each `sample_id`
 - `x`: x-coordinate of the cell in the image
