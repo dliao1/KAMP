@@ -45,7 +45,7 @@ library(tidyverse)
 #> ── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
 #> ✔ dplyr     1.2.1     ✔ readr     2.2.0
 #> ✔ forcats   1.0.1     ✔ stringr   1.6.0
-#> ✔ ggplot2   4.0.4     ✔ tibble    3.3.1
+#> ✔ ggplot2   4.0.5     ✔ tibble    3.3.1
 #> ✔ lubridate 1.9.5     ✔ tidyr     1.3.2
 #> ✔ purrr     1.2.2     
 #> ── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
@@ -107,14 +107,17 @@ The `ovarian_df` dataset is a small dataframe that contains a snapshot
 of 9 images of ovarian cancer cells from the `HumanOvarianCancerVP()`
 dataset in the `VectraPolarisData` package.
 
-The format of the `ovarian_df` dataset is as follows: - `sample_id`:
-Unique identifier for each image - Each image has multiple cells, so you
-will see multiple rows for each `sample_id` - `x`: x-coordinate of the
-cell in the image - `y`: y-coordinate of the cell in the image -
-`immune`: A binary variable indicating whether the cell is an immune
-cell or a background cell - `phenotype`: The type of cell, with levels
-“helper t cell”, “cytotoxic t cell”, “b cell”, “macrophage”, “tumor”,
-and “other”
+The format of the `ovarian_df` dataset is as follows:
+
+- `sample_id`: Unique identifier for each image
+  - Each image has multiple cells, so you will see multiple rows for
+    each `sample_id`
+- `x`: x-coordinate of the cell in the image
+- `y`: y-coordinate of the cell in the image
+- `immune`: A binary variable indicating whether the cell is an immune
+  cell or a background cell
+- `phenotype`: The type of cell, with levels “helper t cell”, “cytotoxic
+  t cell”, “b cell”, “macrophage”, “tumor”, and “other”
 
 ``` r
 
@@ -814,7 +817,7 @@ sessionInfo()
 #>  [4] spatstat.data_3.1-9   lubridate_1.9.5       forcats_1.0.1        
 #>  [7] stringr_1.6.0         dplyr_1.2.1           purrr_1.2.2          
 #> [10] readr_2.2.0           tidyr_1.3.2           tibble_3.3.1         
-#> [13] ggplot2_4.0.4         tidyverse_2.0.0       KAMP_0.0.0.9000      
+#> [13] ggplot2_4.0.5         tidyverse_2.0.0       KAMP_0.0.0.9000      
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          
@@ -835,6 +838,6 @@ sessionInfo()
 #> [46] otel_0.3.0             scSpatialSIM_0.1.4     ragg_1.5.2            
 #> [49] hms_1.1.4              evaluate_1.0.5         knitr_1.52            
 #> [52] rlang_1.3.0            Rcpp_1.1.2             glue_1.8.1            
-#> [55] jsonlite_2.0.0         R6_2.6.1               systemfonts_1.3.4     
+#> [55] jsonlite_2.0.0         R6_2.6.1               systemfonts_1.3.5     
 #> [58] fs_2.1.0
 ```

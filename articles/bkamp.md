@@ -61,7 +61,7 @@ library(tidyverse)
 #> ── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
 #> ✔ dplyr     1.2.1     ✔ readr     2.2.0
 #> ✔ forcats   1.0.1     ✔ stringr   1.6.0
-#> ✔ ggplot2   4.0.4     ✔ tibble    3.3.1
+#> ✔ ggplot2   4.0.5     ✔ tibble    3.3.1
 #> ✔ lubridate 1.9.5     ✔ tidyr     1.3.2
 #> ✔ purrr     1.2.2     
 #> ── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
@@ -379,7 +379,7 @@ sessionInfo()
 #>  [1] spatstat.geom_3.8-4   spatstat.univar_3.2-1 spatstat.data_3.1-9  
 #>  [4] lubridate_1.9.5       forcats_1.0.1         stringr_1.6.0        
 #>  [7] dplyr_1.2.1           purrr_1.2.2           readr_2.2.0          
-#> [10] tidyr_1.3.2           tibble_3.3.1          ggplot2_4.0.4        
+#> [10] tidyr_1.3.2           tibble_3.3.1          ggplot2_4.0.5        
 #> [13] tidyverse_2.0.0       KAMP_0.0.0.9000      
 #> 
 #> loaded via a namespace (and not attached):
@@ -402,5 +402,5 @@ sessionInfo()
 #> [49] hms_1.1.4              evaluate_1.0.5         knitr_1.52            
 #> [52] rlang_1.3.0            Rcpp_1.1.2             spatstat.random_3.5-2 
 #> [55] glue_1.8.1             jsonlite_2.0.0         R6_2.6.1              
-#> [58] systemfonts_1.3.4      fs_2.1.0
+#> [58] systemfonts_1.3.5      fs_2.1.0
 ```
