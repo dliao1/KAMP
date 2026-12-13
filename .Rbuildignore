@@ -14,3 +14,8 @@
 ^simulations_updated$
 ^paper_figures$
 ^paper_drafts$
+^figure$
+^\.Rhistory$
+^cran-comments\.md$
+^vignettes/.*\.html$
+^vignettes/kamp_files$

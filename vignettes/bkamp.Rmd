@@ -19,7 +19,7 @@ knitr::opts_chunk$set(
 
 # Introduction
 
-B-KAMP (blocked KAMP) is a faster way to get a p-value for clustering or colocalization. Computing the KAMP variance on a whole image gets slow once images get large, so B-KAMP splits the image into smaller rectangular blocks, computes a KAMP statistic in each block, and then combines them into one z-statistic and p-value.
+B-KAMP (blocked KAMP) is a faster way to get a p-value for clustering or colocalization in an image. Computing the KAMP variance on a whole image gets slow once images get large, so B-KAMP splits the image into smaller rectangular blocks, computes a KAMP statistic in each block, and then combines them into one z-statistic and p-value.
 
 If you haven't already, we'd suggest reading the KAMP vignette first (`vignette("kamp", package = "KAMP")`) since it covers most of the background. The details of the method are in the [B-KAMP paper](https://arxiv.org/abs/2606.12021); here we just walk through how to run it.
 
@@ -28,8 +28,8 @@ If you haven't already, we'd suggest reading the KAMP vignette first (`vignette(
 A few things work differently from KAMP:
 
 - Blocks: `bkamp_block()` splits the image into rectangles that each have enough target and background cells. The blocks are found once and then reused at every radius.
-    - Combining blocks: in each block, the KAMP statistic is standardized by its KAMP variance to give a block-level z-statistic. These are then combined into a single z-statistic using weights proportional to n_i / p_i, where n_i is the number of cells in block i and p_i is the proportion of target cells in that block (`mark1`, or `mark1` and `mark2` combined for bivariate).
-- Radii: B-KAMP's `rvals` aren't in the units of the image. Each value gets multiplied by a block's shorter side, so in essence we're taking each block and calculating KAMP at a radius that's a proportion of that block's size (e.g. 0.1 = 10% of the block's shorter side). KAMP, on the other hand, uses absolute radii.
+  - Combining blocks: in each block, the KAMP statistic is standardized by its KAMP variance to give a block-level z-statistic. These are then combined into a single z-statistic using weights proportional to n_i / p_i, where n_i is the number of cells in block i and p_i is the proportion of target cells in that block (`mark1`, or `mark1` and `mark2` combined for bivariate).
+- Radii: B-KAMP's `rvals` are **not** in the units of the image. Each value gets multiplied by a block's shorter side, so in essence we're taking each block and calculating KAMP at a radius that's a proportion of that block's size (e.g. 0.1 = 10% of the block's shorter side). KAMP, on the other hand, uses absolute radii.
 - Output: you only get a z-statistic and p-value at each radius. So if your goal is to visualize K or KAMP curves at multiple radii, we recommend using `kamp()` instead
 
 ## Choosing `rvals`

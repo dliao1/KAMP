@@ -27,7 +27,7 @@ gamp_expectation_helper(
 A dataframe with columns \code{r}, \code{g}, \code{theo_csr}, \code{gamp_csr}, \code{gamp}.
 }
 \description{
-Exact permutation expectation of G, as in PermFree-NearestNeighborG:
+Exact permutation expectation of G (Soupir et al., 2025):
 \verb{E(G) = 1 - (1/N) * sum_p choose(N - 1 - n_p, t) / choose(N - 1, t)}, where n_p(r)
 is the number of neighbors of point p within r and t is the number of mark2 points
 among the other N - 1 points (m1 - 1 univariate, m2 bivariate).

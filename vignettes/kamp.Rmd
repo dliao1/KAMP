@@ -7,7 +7,6 @@ vignette: >
   %\VignetteEncoding{UTF-8}
 ---
 
-
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE,
@@ -20,8 +19,7 @@ knitr::opts_chunk$set(
 
 # Introduction
 
-Hello and welcome to the `KAMP` package!
-This package calculates the expectation and variance of KAMP (K adjustment by Analytical Moments of the Permutation distribution) for marked point patterns, and also includes functions to simulate point patterns. It heavily utilizes already existing functionality of the `spatstat` package, namely `Kest()` and `Kcross()`. 
+Hello and welcome to the `KAMP` package! This package calculates the expectation and variance of KAMP (K adjustment by Analytical Moments of the Permutation distribution) for marked point patterns, and also includes functions to simulate point patterns. It heavily utilizes already existing functionality of the `spatstat` package, namely `Kest()` and `Kcross()`.
 
 The package is still in development, so if you have any questions, feedback or suggestions, please feel free to reach out to us!
 
@@ -29,7 +27,7 @@ The package is still in development, so if you have any questions, feedback or s
 
 Ripley's K (Ripley, 1977) measures spatial clustering. For a radius `r`, K(r) is roughly the expected number of other points within distance `r` of a typical point, scaled by point density. Values higher than expected under randomness suggest clustering, and lower values suggest dispersion.
 
-The usual baseline is complete spatial randomness (CSR), where points are placed independently and uniformly. The theoretical K under CSR (`theo_csr`) assumes the point density is the same or homogenous across the whole window, which often isn't always true in tissue images. Instead, KAMP uses a permutation null (what you'd see if the marks were randomly reassigned among the existing cell locations) and computes its expectation and variance in a closed form, so no permutations actually have to be run.
+The usual baseline is complete spatial randomness (CSR), where points expected to be independently and uniformly distributed across the entire image. Thus, the theoretical K under CSR assumes the point density is the same or **homogenous** across the whole window, which often isn't always true in tissue images. A common approach is to randomly permute cell labels with all of the cells in an image, but this can take a while, especially for large images. Instead, KAMP uses computes the expectation and variance of the permutation null in a closed form, so no permutations actually have to be run.
 
 `kamp()` works on one image at a time. You can pass in a `spatstat` `ppp` object or a dataframe with x and y columns and a column of marks, and `kamp()` will build the `ppp` for you.
 
@@ -64,17 +62,16 @@ quick_kamp
 
 # Ovarian Dataset
 
-The `ovarian_df` dataset is a small dataframe that contains a snapshot of 9 images of ovarian cancer cells from the `HumanOvarianCancerVP()` dataset in the `VectraPolarisData` package. 
+The `ovarian_df` dataset is a small dataframe that contains a snapshot of 9 images of ovarian cancer cells from the `HumanOvarianCancerVP()` dataset in the `VectraPolarisData` package.
 
 The format of the `ovarian_df` dataset is as follows:
 
 - `sample_id`: Unique identifier for each image
-  - Each image has multiple cells, so you will see multiple rows for each `sample_id`
+  - Each image has multiple cells, so you will also see multiple rows for each `sample_id`
 - `x`: x-coordinate of the cell in the image
 - `y`: y-coordinate of the cell in the image
-- `immune`: A binary variable indicating whether the cell is an immune cell or a background cell 
+- `immune`: A binary variable indicating whether the cell is an immune cell or a background cell
 - `phenotype`: The type of cell, with levels "helper t cell", "cytotoxic t cell", "b cell", "macrophage", "tumor", and "other"
-
 
 ```{r}
 data(ovarian_df)
@@ -105,7 +102,7 @@ Now that we have our data, we can use the `kamp()` function to calculate the KAM
 
 ## Univariate
 
-We can use the `kamp()` function to calculate the KAMP expectation for univariate data. 
+We can use the `kamp()` function to calculate the KAMP expectation for univariate data.
 
 The `kamp()` function has several parameters that allow us to customize the calculation:
 
@@ -127,22 +124,15 @@ The `kamp()` function has several parameters that allow us to customize the calc
 
 - `thin`: A logical value indicating whether to use thinning (default is `FALSE`).
 
-- `p_thin`: The proportion of points to randomly remove when thinning (default is `0.5`). For example, `p_thin = 0.3` keeps 70% of the points.
+- `p_thin`: The proportion of points to randomly remove when thinning (default is `0.5`). For example, `p_thin = 0.3` will randomly remove 30% of the points and keep 70% of the points.
 
-For univariate data, we only need to specify one marks variable.
-In this case, we set `univariate = TRUE` and `variance = FALSE`.
+For univariate data, we only need to specify one marks variable. In this case, we set `univariate = TRUE` and `variance = FALSE`.
 
-- `univariate = TRUE` calculates the K function for one mark versus background.
-
-- `variance = FALSE` means we only compute the expectation.
-
-- `correction` uses translational correction by default.
-
-**Choosing a correction:** edge correction matters because points near the window's boundary have naturally have fewer visible neighbors than points in the interior, which can bias our observed K.
+**Choosing a correction:** edge correction matters a lot because points near the window's boundary have naturally have fewer visible neighbors than points in the interior, which can bias our observed K.
 
 - `"trans"`/`"translational"` (default): reweights each pair of points by how much the window overlaps with itself when shifted by their separation vector.
 - `"iso"`/`"isotropic"`: Ripley's isotropic correction, which reweights each pair of points by the fraction of the circle centered at one point (passing through the other) that lies inside the window.
-- `"none"`: no edge correction 
+- `"none"`: no edge correction
 
 ### Subsetting Data
 
@@ -157,8 +147,7 @@ head(univ_data)
 
 ### Expectation
 
-We can now calculate the KAMP expectation for the univariate data using the `kamp()` function.
-What we are doing here is calculating the KAMP expectation for the `immune` marks variable against the background cells, using a sequence of distances from 0 to 100 with a step of 10. Furthermore, we use the option `univariate = TRUE` and specify the marks variable for the first mark as `mark1 = "immune"`.
+We can now calculate the KAMP expectation for the univariate data using the `kamp()` function. What we are doing here is calculating the KAMP expectation for the `immune` marks variable against the background cells, using a sequence of distances from 0 to 100 with a step of 10. Furthermore, we use the option `univariate = TRUE` and specify the marks variable for the first mark as `mark1 = "immune"`.
 
 What's returned is a data frame with the following columns:
 
@@ -172,7 +161,6 @@ What's returned is a data frame with the following columns:
 
 - `kamp`: The difference between K and the KAMP CSR.
 
-
 ```{r}
 univ_kamp <- kamp(univ_data, 
                   rvals = seq(0, 100, by = 10),
@@ -183,9 +171,7 @@ univ_kamp <- kamp(univ_data,
 univ_kamp
 ```
 
-
 We can visualize KAMP using `ggplot2`. Plotted here is the observed K (with translational edge correction), the theoretical CSR, and the KAMP CSR. The KAMP CSR is the expected value of K under the permutation null (marks randomly reassigned among the existing cell locations), which is calculated using the analytical moments of the permutation distribution.
-
 
 ```{r}
 univ_kamp %>%
@@ -198,7 +184,6 @@ univ_kamp %>%
        color = "Series", linetype = "Series") +
   theme_minimal()
 ```
-
 
 Looking at the plot, we can see that the KAMP CSR (blue line) is slightly higher than the theoretical CSR (black line) at larger distances. This makes sense - the observed K ais much higher than the CSR, but the KAMP is also higher, illustrating how it accounts for inhomogeneity and how comparing observed values to CSR alone could overestimate immune cell clustering
 
@@ -221,10 +206,9 @@ univ_kamp %>%
 
 As expected, the difference between k and the theoretical CSR values tended to be higher than the difference between k and the KAMP CSR values, indicating that the KAMP CSR seems to do a better job accounting for the inhomogeneous tissue quality.
 
-###  Variance
+### Variance
 
 To calculate the variance of the KAMP expectation, we still use the kamp() function, but we set `variance = TRUE`. This will compute the variance of K under the permutation null at each distance `r`. The new output will include all the same columns as before, but with an additional column `var` that contains the variance of K under the permutation null at each distance, and a `pvalue` column that contains a one-sided p-value for K being larger than expected (clustering).
-
 
 **Note:** Using `variance = TRUE` with `thin = TRUE` is not recommended. If both are set to TRUE, a warning will be given and the variance will still be calculated, but the results should be interpreted cautiously!
 
@@ -295,7 +279,6 @@ biv_data %>%
   theme(legend.position = "bottom")
 ```
 
-
 ### Expectation
 
 To calculate the KAMP expectation for bivariate data, we set `univariate = FALSE` and specify the marks variables for both marks.
@@ -357,6 +340,7 @@ KAMP-lite refers to running KAMP with a thinned point pattern using `thin = TRUE
 ## Univariate
 
 ### Expectation
+
 ```{r}
 ids <- unique(ovarian_df$sample_id)
 mark_var <- "immune"
@@ -385,6 +369,7 @@ univ_kamp_lite %>%
 ```
 
 ### Variance
+
 ```{r}
 univ_kamp_lite_var <- kamp(df = univ_data,
                            rvals = seq(0, 100, by = 10),
@@ -398,6 +383,7 @@ univ_kamp_lite_var
 ```
 
 ## Bivariate
+
 ```{r}
 ids <- unique(ovarian_df$sample_id)
 biv_data <- ovarian_df %>% 
@@ -411,6 +397,7 @@ head(biv_data)
 ```
 
 ### Expectation
+
 ```{r}
 biv_kamp_lite <- kamp(df = biv_data,
                       rvals = seq(0, 100, by = 10),
@@ -436,6 +423,7 @@ biv_kamp_lite %>%
 ```
 
 ### Variance
+
 ```{r}
 biv_kamp_lite_var <- kamp(df = biv_data,
                           rvals = seq(0, 100, by = 10),
@@ -466,7 +454,7 @@ biv_kamp_lite_var %>%
 
 # Troubleshooting
 
-The message "We expect the dataframe to be a single point process..." prints every time `kamp()` runs and is not an error. It's just a reminder to subset to one `sample_id` at a time (like we do in this vignette) if your dataframe has multiple images.
+The message "We expect the dataframe to be a single point process..." will print every time `kamp()` runs and is not an error. It's just a reminder to subset to one `sample_id` at a time (like we do in this vignette) if your dataframe has multiple images.
 
 If you get `mark1 is not a mark in the point pattern object`, the value you gave `mark1` (or `mark2`) doesn't exactly match anything in the marks column, so please check `unique(your_df[[mark_var]])`.
 
@@ -477,4 +465,3 @@ The [README](https://dliao1.github.io/KAMP/) has a shorter summary of `kamp()`'s
 ```{r}
 sessionInfo()
 ```
-
