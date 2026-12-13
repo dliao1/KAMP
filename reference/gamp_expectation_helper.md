@@ -1,6 +1,6 @@
 # GAMP expectation helper
 
-Exact permutation expectation of G, as in PermFree-NearestNeighborG:
+Exact permutation expectation of G (Soupir et al., 2025):
 `E(G) = 1 - (1/N) * sum_p choose(N - 1 - n_p, t) / choose(N - 1, t)`,
 where n_p(r) is the number of neighbors of point p within r and t is the
 number of mark2 points among the other N - 1 points (m1 - 1 univariate,

@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">KAMP</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,7 @@
     <li><a class="dropdown-item" href="../articles/kamp.html">KAMP</a></li>
   </ul>
 </li>
+<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -86,13 +87,14 @@ within distance <code>r</code> of a typical point, scaled by point
 density. Values higher than expected under randomness suggest
 clustering, and lower values suggest dispersion.</p>
 <p>The usual baseline is complete spatial randomness (CSR), where points
-are placed independently and uniformly. The theoretical K under CSR
-(<code>theo_csr</code>) assumes the point density is the same or
-homogenous across the whole window, which often isn’t always true in
-tissue images. Instead, KAMP uses a permutation null (what you’d see if
-the marks were randomly reassigned among the existing cell locations)
-and computes its expectation and variance in a closed form, so no
-permutations actually have to be run.</p>
+expected to be independently and uniformly distributed across the entire
+image. Thus, the theoretical K under CSR assumes the point density is
+the same or <strong>homogenous</strong> across the whole window, which
+often isn’t always true in tissue images. A common approach is to
+randomly permute cell labels with all of the cells in an image, but this
+can take a while, especially for large images. Instead, KAMP uses
+computes the expectation and variance of the permutation null in a
+closed form, so no permutations actually have to be run.</p>
 <p><code><a href="../reference/kamp.html">kamp()</a></code> works on one image at a time. You can pass in a
 <code>spatstat</code> <code>ppp</code> object or a dataframe with x and
 y columns and a column of marks, and <code><a href="../reference/kamp.html">kamp()</a></code> will build the
@@ -173,8 +175,8 @@ contains a snapshot of 9 images of ovarian cancer cells from the
 <li>
 <code>sample_id</code>: Unique identifier for each image
 <ul>
-<li>Each image has multiple cells, so you will see multiple rows for
-each <code>sample_id</code>
+<li>Each image has multiple cells, so you will also see multiple rows
+for each <code>sample_id</code>
 </li>
 </ul>
 </li>
@@ -265,20 +267,13 @@ calculate the variance (default is <code>FALSE</code>).</p></li>
 thinning (default is <code>FALSE</code>).</p></li>
 <li><p><code>p_thin</code>: The proportion of points to randomly remove
 when thinning (default is <code>0.5</code>). For example,
-<code>p_thin = 0.3</code> keeps 70% of the points.</p></li>
+<code>p_thin = 0.3</code> will randomly remove 30% of the points and
+keep 70% of the points.</p></li>
 </ul>
 <p>For univariate data, we only need to specify one marks variable. In
 this case, we set <code>univariate = TRUE</code> and
 <code>variance = FALSE</code>.</p>
-<ul>
-<li><p><code>univariate = TRUE</code> calculates the K function for one
-mark versus background.</p></li>
-<li><p><code>variance = FALSE</code> means we only compute the
-expectation.</p></li>
-<li><p><code>correction</code> uses translational correction by
-default.</p></li>
-</ul>
-<p><strong>Choosing a correction:</strong> edge correction matters
+<p><strong>Choosing a correction:</strong> edge correction matters a lot
 because points near the window’s boundary have naturally have fewer
 visible neighbors than points in the interior, which can bias our
 observed K.</p>
@@ -789,7 +784,7 @@ and 1. This helps with performance on large datasets.</p>
 <h2 id="troubleshooting">Troubleshooting<a class="anchor" aria-label="anchor" href="#troubleshooting"></a>
 </h2>
 <p>The message “We expect the dataframe to be a single point process…”
-prints every time <code><a href="../reference/kamp.html">kamp()</a></code> runs and is not an error. It’s
+will print every time <code><a href="../reference/kamp.html">kamp()</a></code> runs and is not an error. It’s
 just a reminder to subset to one <code>sample_id</code> at a time (like
 we do in this vignette) if your dataframe has multiple images.</p>
 <p>If you get
@@ -832,14 +827,14 @@ feel free to open an issue on <a href="https://github.com/dliao1/KAMP/issues" cl
 <span><span class="co">#&gt;  [4] spatstat.data_3.1-9   lubridate_1.9.5       forcats_1.0.1        </span></span>
 <span><span class="co">#&gt;  [7] stringr_1.6.0         dplyr_1.2.1           purrr_1.2.2          </span></span>
 <span><span class="co">#&gt; [10] readr_2.2.0           tidyr_1.3.2           tibble_3.3.1         </span></span>
-<span><span class="co">#&gt; [13] ggplot2_4.0.5         tidyverse_2.0.0       KAMP_0.0.0.9000      </span></span>
+<span><span class="co">#&gt; [13] ggplot2_4.0.5         tidyverse_2.0.0       KAMP_0.1.0           </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; loaded via a namespace (and not attached):</span></span>
 <span><span class="co">#&gt;  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          </span></span>
 <span><span class="co">#&gt;  [4] spatstat.sparse_3.2-0  lattice_0.23-1         tzdb_0.5.0            </span></span>
-<span><span class="co">#&gt;  [7] vctrs_0.7.3            tools_4.6.2            spatstat.utils_3.2-6  </span></span>
+<span><span class="co">#&gt;  [7] vctrs_0.7.4            tools_4.6.2            spatstat.utils_3.2-6  </span></span>
 <span><span class="co">#&gt; [10] generics_0.1.4         goftest_1.2-3          pkgconfig_2.0.3       </span></span>
-<span><span class="co">#&gt; [13] Matrix_1.7-6           RColorBrewer_1.1-3     S7_1.0.0              </span></span>
+<span><span class="co">#&gt; [13] Matrix_1.7-6           RColorBrewer_1.1-3     S7_1.0.1              </span></span>
 <span><span class="co">#&gt; [16] desc_1.4.3             lifecycle_1.0.5        compiler_4.6.2        </span></span>
 <span><span class="co">#&gt; [19] farver_2.1.2           deldir_2.0-4           textshaping_1.1.0     </span></span>
 <span><span class="co">#&gt; [22] spatstat.explore_3.8-5 htmltools_0.5.9        sass_0.5.0            </span></span>
@@ -850,10 +845,10 @@ feel free to open an issue on <a href="https://github.com/dliao1/KAMP/issues" cl
 <span><span class="co">#&gt; [37] fastmap_1.2.0          grid_4.6.2             cli_3.6.6             </span></span>
 <span><span class="co">#&gt; [40] magrittr_2.0.5         withr_3.0.3            tensor_1.5.1          </span></span>
 <span><span class="co">#&gt; [43] scales_1.4.0           timechange_0.4.0       rmarkdown_2.32        </span></span>
-<span><span class="co">#&gt; [46] otel_0.3.0             scSpatialSIM_0.1.4     ragg_1.5.2            </span></span>
+<span><span class="co">#&gt; [46] otel_0.3.0             scSpatialSIM_0.1.4     ragg_1.6.0            </span></span>
 <span><span class="co">#&gt; [49] hms_1.1.4              evaluate_1.0.5         knitr_1.52            </span></span>
 <span><span class="co">#&gt; [52] rlang_1.3.0            Rcpp_1.1.2             glue_1.8.1            </span></span>
-<span><span class="co">#&gt; [55] jsonlite_2.0.0         R6_2.6.1               systemfonts_1.3.5     </span></span>
+<span><span class="co">#&gt; [55] jsonlite_2.0.0         R6_2.6.1               systemfonts_1.3.6     </span></span>
 <span><span class="co">#&gt; [58] fs_2.1.0</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

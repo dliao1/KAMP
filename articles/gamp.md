@@ -361,14 +361,14 @@ sessionInfo()
 #> other attached packages:
 #>  [1] lubridate_1.9.5 forcats_1.0.1   stringr_1.6.0   dplyr_1.2.1    
 #>  [5] purrr_1.2.2     readr_2.2.0     tidyr_1.3.2     tibble_3.3.1   
-#>  [9] ggplot2_4.0.5   tidyverse_2.0.0 KAMP_0.0.0.9000
+#>  [9] ggplot2_4.0.5   tidyverse_2.0.0 KAMP_0.1.0     
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          
 #>  [4] spatstat.sparse_3.2-0  lattice_0.23-1         tzdb_0.5.0            
-#>  [7] vctrs_0.7.3            tools_4.6.2            spatstat.utils_3.2-6  
+#>  [7] vctrs_0.7.4            tools_4.6.2            spatstat.utils_3.2-6  
 #> [10] generics_0.1.4         goftest_1.2-3          pkgconfig_2.0.3       
-#> [13] Matrix_1.7-6           RColorBrewer_1.1-3     S7_1.0.0              
+#> [13] Matrix_1.7-6           RColorBrewer_1.1-3     S7_1.0.1              
 #> [16] desc_1.4.3             lifecycle_1.0.5        compiler_4.6.2        
 #> [19] farver_2.1.2           deldir_2.0-4           textshaping_1.1.0     
 #> [22] spatstat.explore_3.8-5 htmltools_0.5.9        sass_0.5.0            
@@ -380,9 +380,9 @@ sessionInfo()
 #> [40] grid_4.6.2             cli_3.6.6              magrittr_2.0.5        
 #> [43] spatstat.data_3.1-9    withr_3.0.3            tensor_1.5.1          
 #> [46] scales_1.4.0           timechange_0.4.0       rmarkdown_2.32        
-#> [49] otel_0.3.0             scSpatialSIM_0.1.4     ragg_1.5.2            
+#> [49] otel_0.3.0             scSpatialSIM_0.1.4     ragg_1.6.0            
 #> [52] hms_1.1.4              evaluate_1.0.5         knitr_1.52            
 #> [55] rlang_1.3.0            Rcpp_1.1.2             spatstat.random_3.5-2 
 #> [58] glue_1.8.1             jsonlite_2.0.0         R6_2.6.1              
-#> [61] systemfonts_1.3.5      fs_2.1.0
+#> [61] systemfonts_1.3.6      fs_2.1.0
 ```

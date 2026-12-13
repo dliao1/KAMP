@@ -6,23 +6,20 @@ distribution).
 
 The usual way to get a permutation null for K is to permute the marks
 many times and recompute K each time. KAMP instead computes the mean and
-variance of that permutation distribution in closed form. You get the
-same baseline, which (unlike theoretical CSR) accounts for inhomogeneity
-in the image, without having to run any permutations, so it scales to
-large multiplex imaging datasets
+variance of that permutation distribution in a closed form
 ([paper](https://arxiv.org/abs/2412.08498)).
 
 The package also includes GAMP, which does the same thing for the
 nearest-neighbor G function
 ([paper](https://doi.org/10.1101/2025.06.11.659088)), and B-KAMP
 (blocked KAMP), a faster test for very large images. B-KAMP splits the
-image into rectangular blocks, computes a standardized KAMP statistic in
-each block, and combines them into one z-statistic and p-value
+image into rectangular blocks, computes a KAMP statistic in each block,
+and combines them into one z-statistic and p-value
 ([paper](https://arxiv.org/abs/2606.12021)).
 
 All three support univariate and bivariate analyses. KAMP supports
 translational (`trans`/`translational`), isotropic (`iso`/`isotropic`),
-and no edge correction (`none`).
+or no edge correction (`none`).
 
 After reading this README, you might also want to check out some of the
 vignettes on how to get started with KAMP, GAMP, and B-KAMP. We
@@ -53,19 +50,19 @@ Xcode Command Line Tools on macOS, or a C++ compiler
 ## Input data
 
 [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md) takes either
-a `ppp` point pattern object from `spatstat`, or a plain data.frame with
+a `ppp` point pattern object from `spatstat`, or a data.frame with
 `x`/`y` coordinate columns and a column of marks (cell types) – pass the
-marks column’s name via `mark_var`. Either way, it should describe a
-single point process (e.g. one tissue image); if you have multiple, loop
-over them and call
+marks column’s name via `mark_var`. Either way, it should describe
+**one** single point process (e.g. one tissue image); if you have
+multiple, loop over them and call
 [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md) separately
 for each.
 
 The examples below use `ovarian_df`, a subset of 9 ovarian cancer images
-from the `VectraPolarisData` package that ships with `KAMP` (see
+from the `VectraPolarisData` package (see
 [`?ovarian_df`](https://dliao1.github.io/KAMP/reference/ovarian_df.md)).
-Coordinates are in microns, and each cell has an `immune` mark
-(immune/background) and a `phenotype` mark (cell type).
+Each cell has an `immune` mark (immune/background) and a `phenotype`
+mark (cell type, like macrophage, T-cell, etc.).
 
 ``` r
 
@@ -95,7 +92,7 @@ print(kamp_var_univ)
 
 ## Bivariate
 
-Bivariate KAMP compares the spatial relationship between two marks
+Bivariate KAMP compares the spatial relationship between **two** marks
 (e.g. cytotoxic T cells and helper T cells).
 
 ``` r
@@ -122,7 +119,7 @@ dataframe with one row per radius in `rvals`:
 | `r` | The radius at which K was calculated |
 | `k` | The observed Ripley’s K value |
 | `theo_csr` | The theoretical K under complete spatial randomness (CSR) |
-| `kamp_csr` | The KAMP-adjusted expectation of K under CSR – a more realistic baseline than `theo_csr` for inhomogeneous data |
+| `kamp_csr` | The KAMP expectation of K under CSR |
 | `kamp` | `k - kamp_csr`; positive values suggest more clustering than expected, negative values suggest more dispersion |
 | `var` | (if `variance = TRUE`) variance of K under the KAMP null distribution |
 | `pvalue` | (if `variance = TRUE`) p-value for a test of `k` against the KAMP null |
@@ -136,8 +133,7 @@ functions
 [`kamp_expectation_biv()`](https://dliao1.github.io/KAMP/reference/kamp_expectation_biv.md),
 and
 [`kamp_variance_biv()`](https://dliao1.github.io/KAMP/reference/kamp_variance_biv.md)
-that [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md)
-dispatches to are also exported, if you’d rather skip
+are also exported, if you’d rather skip
 [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md)’s input
 handling and call them directly.
 
@@ -162,7 +158,7 @@ gamp_biv <- gamp(df = img, rvals = seq(0, 60, by = 5), univariate = FALSE,
                  variance = TRUE)
 ```
 
-The output has the same layout as
+The output has the same format as
 [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md), with `g`,
 `gamp_csr`, and `gamp` in place of `k`, `kamp_csr`, and `kamp`. See
 [`vignette("gamp", package = "KAMP")`](https://dliao1.github.io/KAMP/articles/gamp.md)
@@ -179,9 +175,10 @@ computed on the much smaller blocks rather than on the whole image,
 B-KAMP is much faster on large images. Like
 [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md), it takes
 either a dataframe (with `mark_var`) or a marked `ppp` object with a
-rectangular window; a dataframe gets a rectangular window from the range
-of `x` and `y`. Its `rvals` are relative: each value is a fraction of
-each block’s shorter side (e.g. `0.1` = 10%).
+rectangular window (if inputting a dataframe, a rectangular window is
+formed from the range of `x` and `y)`. Please note that its `rvals` are
+**relative**: each value is a fraction of each block’s shorter side
+(e.g. `0.1` = 10%).
 
 ``` r
 
@@ -200,6 +197,3 @@ for more.
 
 If you run into a bug or have a question, please [open an issue on
 GitHub](https://github.com/dliao1/KAMP/issues).
-
-[![Codecov test
-coverage](https://codecov.io/gh/dliao1/KAMP/graph/badge.svg)](https://app.codecov.io/gh/dliao1/KAMP)

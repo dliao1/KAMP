@@ -21,13 +21,14 @@ under randomness suggest clustering, and lower values suggest
 dispersion.
 
 The usual baseline is complete spatial randomness (CSR), where points
-are placed independently and uniformly. The theoretical K under CSR
-(`theo_csr`) assumes the point density is the same or homogenous across
-the whole window, which often isn’t always true in tissue images.
-Instead, KAMP uses a permutation null (what you’d see if the marks were
-randomly reassigned among the existing cell locations) and computes its
-expectation and variance in a closed form, so no permutations actually
-have to be run.
+expected to be independently and uniformly distributed across the entire
+image. Thus, the theoretical K under CSR assumes the point density is
+the same or **homogenous** across the whole window, which often isn’t
+always true in tissue images. A common approach is to randomly permute
+cell labels with all of the cells in an image, but this can take a
+while, especially for large images. Instead, KAMP uses computes the
+expectation and variance of the permutation null in a closed form, so no
+permutations actually have to be run.
 
 [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md) works on one
 image at a time. You can pass in a `spatstat` `ppp` object or a
@@ -110,8 +111,8 @@ dataset in the `VectraPolarisData` package.
 The format of the `ovarian_df` dataset is as follows:
 
 - `sample_id`: Unique identifier for each image
-  - Each image has multiple cells, so you will see multiple rows for
-    each `sample_id`
+  - Each image has multiple cells, so you will also see multiple rows
+    for each `sample_id`
 - `x`: x-coordinate of the cell in the image
 - `y`: y-coordinate of the cell in the image
 - `immune`: A binary variable indicating whether the cell is an immune
@@ -206,22 +207,15 @@ has several parameters that allow us to customize the calculation:
   `FALSE`).
 
 - `p_thin`: The proportion of points to randomly remove when thinning
-  (default is `0.5`). For example, `p_thin = 0.3` keeps 70% of the
-  points.
+  (default is `0.5`). For example, `p_thin = 0.3` will randomly remove
+  30% of the points and keep 70% of the points.
 
 For univariate data, we only need to specify one marks variable. In this
 case, we set `univariate = TRUE` and `variance = FALSE`.
 
-- `univariate = TRUE` calculates the K function for one mark versus
-  background.
-
-- `variance = FALSE` means we only compute the expectation.
-
-- `correction` uses translational correction by default.
-
-**Choosing a correction:** edge correction matters because points near
-the window’s boundary have naturally have fewer visible neighbors than
-points in the interior, which can bias our observed K.
+**Choosing a correction:** edge correction matters a lot because points
+near the window’s boundary have naturally have fewer visible neighbors
+than points in the interior, which can bias our observed K.
 
 - `"trans"`/`"translational"` (default): reweights each pair of points
   by how much the window overlaps with itself when shifted by their
@@ -769,8 +763,8 @@ biv_kamp_lite_var %>%
 
 ## Troubleshooting
 
-The message “We expect the dataframe to be a single point process…”
-prints every time
+The message “We expect the dataframe to be a single point process…” will
+print every time
 [`kamp()`](https://dliao1.github.io/KAMP/reference/kamp.md) runs and is
 not an error. It’s just a reminder to subset to one `sample_id` at a
 time (like we do in this vignette) if your dataframe has multiple
@@ -817,14 +811,14 @@ sessionInfo()
 #>  [4] spatstat.data_3.1-9   lubridate_1.9.5       forcats_1.0.1        
 #>  [7] stringr_1.6.0         dplyr_1.2.1           purrr_1.2.2          
 #> [10] readr_2.2.0           tidyr_1.3.2           tibble_3.3.1         
-#> [13] ggplot2_4.0.5         tidyverse_2.0.0       KAMP_0.0.0.9000      
+#> [13] ggplot2_4.0.5         tidyverse_2.0.0       KAMP_0.1.0           
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] gtable_0.3.6           xfun_0.63              bslib_0.12.0          
 #>  [4] spatstat.sparse_3.2-0  lattice_0.23-1         tzdb_0.5.0            
-#>  [7] vctrs_0.7.3            tools_4.6.2            spatstat.utils_3.2-6  
+#>  [7] vctrs_0.7.4            tools_4.6.2            spatstat.utils_3.2-6  
 #> [10] generics_0.1.4         goftest_1.2-3          pkgconfig_2.0.3       
-#> [13] Matrix_1.7-6           RColorBrewer_1.1-3     S7_1.0.0              
+#> [13] Matrix_1.7-6           RColorBrewer_1.1-3     S7_1.0.1              
 #> [16] desc_1.4.3             lifecycle_1.0.5        compiler_4.6.2        
 #> [19] farver_2.1.2           deldir_2.0-4           textshaping_1.1.0     
 #> [22] spatstat.explore_3.8-5 htmltools_0.5.9        sass_0.5.0            
@@ -835,9 +829,9 @@ sessionInfo()
 #> [37] fastmap_1.2.0          grid_4.6.2             cli_3.6.6             
 #> [40] magrittr_2.0.5         withr_3.0.3            tensor_1.5.1          
 #> [43] scales_1.4.0           timechange_0.4.0       rmarkdown_2.32        
-#> [46] otel_0.3.0             scSpatialSIM_0.1.4     ragg_1.5.2            
+#> [46] otel_0.3.0             scSpatialSIM_0.1.4     ragg_1.6.0            
 #> [49] hms_1.1.4              evaluate_1.0.5         knitr_1.52            
 #> [52] rlang_1.3.0            Rcpp_1.1.2             glue_1.8.1            
-#> [55] jsonlite_2.0.0         R6_2.6.1               systemfonts_1.3.5     
+#> [55] jsonlite_2.0.0         R6_2.6.1               systemfonts_1.3.6     
 #> [58] fs_2.1.0
 ```

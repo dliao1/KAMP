@@ -1,9 +1,18 @@
-# KAMP: KAMP: Permutation-Based Ripley's K Analysis for Spatial Point Patterns
+# KAMP: Scalable, Inhomogeneity-Corrected K and Nearest-Neighbor G Statistics for Single-Cell Spatial Proteomics
 
-Computes the expectation and variance of Ripley's K and nearest-neighbor
-G under a permutation null in closed form (KAMP and GAMP), plus a
-block-based test for very large images (B-KAMP), for inhomogeneous
-spatial point pattern data.
+Computes inhomogeneity-corrected Ripley's K and nearest-neighbor G
+statistics for single-cell spatial proteomics data. KAMP (K adjusted by
+Analytical Moments of the Permutation distribution) and its
+nearest-neighbor G counterpart, GAMP, give the expectation and variance
+of K and G under random relabeling in closed form, so no permutations
+are needed
+[doi:10.48550/arXiv.2412.08498](https://doi.org/10.48550/arXiv.2412.08498)
+[doi:10.1101/2025.06.11.659088](https://doi.org/10.1101/2025.06.11.659088)
+. B-KAMP (blocked KAMP) scales to very large images by splitting them
+into rectangular blocks and combining the block-level statistics into a
+single test
+[doi:10.48550/arXiv.2606.12021](https://doi.org/10.48550/arXiv.2606.12021)
+.
 
 ## See also
 

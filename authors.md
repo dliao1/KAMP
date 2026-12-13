@@ -15,14 +15,15 @@
 
 ## Citation
 
-Liao D, Go M, Soupir A, Song H, Wrobel J (2026). *KAMP: KAMP:
-Permutation-Based Ripley's K Analysis for Spatial Point Patterns*. R
-package version 0.0.0.9000, <https://dliao1.github.io/KAMP/>.
+Liao D, Go M, Soupir A, Song H, Wrobel J (2026). *KAMP: Scalable,
+Inhomogeneity-Corrected K and Nearest-Neighbor G Statistics for
+Single-Cell Spatial Proteomics*. R package version 0.1.0,
+<https://dliao1.github.io/KAMP/>.
 
     @Manual{,
-      title = {KAMP: KAMP: Permutation-Based Ripley's K Analysis for Spatial Point Patterns},
+      title = {KAMP: Scalable, Inhomogeneity-Corrected K and Nearest-Neighbor G Statistics for Single-Cell Spatial Proteomics},
       author = {Daisy Liao and Mingyu Go and Alex Soupir and Hoseung Song and Julia Wrobel},
       year = {2026},
-      note = {R package version 0.0.0.9000},
+      note = {R package version 0.1.0},
       url = {https://dliao1.github.io/KAMP/},
     }
